@@ -1,14 +1,19 @@
 package ca.ubc.cs304.controller;
 
-import reference.controller.Bank;
+import ca.ubc.cs304.database.DatabaseConnectionHandler;
+import ca.ubc.cs304.ui.LoginWindow;
+
 
 public class Main {
 
-    /**
-     * Main method called at launch time
-     */
-    public static void main(String args[]) {
-        System.out.println("Hello World!");
-//        OutdoorActivity outdoor = new OutdoorActivity();
+    private static DatabaseConnectionHandler dbHandler;
+
+    public static void main(String[] args) {
+        System.out.println("Launching OAMS...");
+
+        dbHandler = new DatabaseConnectionHandler();
+
+        LoginWindow loginWindow = new LoginWindow(dbHandler);
+            loginWindow.showFrame(); // Show login window
     }
 }
