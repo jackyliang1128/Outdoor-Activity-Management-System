@@ -82,7 +82,7 @@ public class LoginWindow extends JFrame {
         if (loggedIn) {
             statusLabel.setText("Login successful!");
             dispose();
-            OutdoorActivityUI mainUI = new OutdoorActivityUI();
+            OutdoorActivityUI mainUI = new OutdoorActivityUI(dbHandler);
             mainUI.setVisible(true);
         } else {
             statusLabel.setText("Wrong username/password combo. Try again.");

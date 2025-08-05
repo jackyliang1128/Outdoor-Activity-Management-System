@@ -14,6 +14,6 @@ public class Main {
         dbHandler = new DatabaseConnectionHandler();
 
         LoginWindow loginWindow = new LoginWindow(dbHandler);
-            loginWindow.showFrame(); // Show login window
+            loginWindow.showFrame();
     }
 }

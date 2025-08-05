@@ -1,5 +1,6 @@
 package ca.ubc.cs304.database;
 
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -9,14 +10,19 @@ public class DatabaseConnectionHandler {
 
 	private static final String ORACLE_URL = "jdbc:oracle:thin:@localhost:1522:stu";
 
-	private Connection connection = null;
+	protected Connection connection = null;
 
 	public DatabaseConnectionHandler() {
 		try {
 			DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
+
 		} catch (SQLException e) {
-			System.out.println(e.getMessage());
+			System.out.println("[EXCEPTION] Failed to register Oracle JDBC driver: " + e.getMessage());
 		}
+	}
+
+	public Connection getConnection() {
+		return connection;
 	}
 
 	public void close() {

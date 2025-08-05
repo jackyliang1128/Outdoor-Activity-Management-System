@@ -1,12 +1,14 @@
 package ca.ubc.cs304.ui;
 
+import ca.ubc.cs304.database.DatabaseConnectionHandler;
 import ca.ubc.cs304.database.InsertOps;
+import ca.ubc.cs304.database.LoadOps;
+
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.util.Date;
-import java.util.Scanner;
+import ca.ubc.cs304.model.*;
 
 public class OutdoorActivityUI extends JFrame {
     private JTabbedPane tabbedPane;
@@ -16,10 +18,11 @@ public class OutdoorActivityUI extends JFrame {
     private DefaultTableModel photoTableModel;
     private DefaultTableModel weatherTableModel;
     private DefaultTableModel camperTableModel;
-    private InsertOps dbOperations;
+    private DatabaseConnectionHandler dbOperations;
     
-    public OutdoorActivityUI() {
+    public OutdoorActivityUI(DatabaseConnectionHandler dbHandler) {
         initializeUI();
+        this.dbOperations = dbHandler;
     }
     
     private void initializeUI() {
@@ -84,7 +87,9 @@ public class OutdoorActivityUI extends JFrame {
         
         JTextField trailIdField = new JTextField(10);
         JTextField nameField = new JTextField(20);
-        JTextField descriptionField = new JTextField(30);
+        JTextField lengthField = new JTextField(10);
+        JTextField elevationField = new JTextField(10);
+        JTextField difficultyField = new JTextField(15);
         
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Trail ID:"), gbc);
@@ -97,9 +102,20 @@ public class OutdoorActivityUI extends JFrame {
         formPanel.add(nameField, gbc);
         
         gbc.gridx = 0; gbc.gridy = 2;
-        formPanel.add(new JLabel("Description:"), gbc);
+        formPanel.add(new JLabel("Length (km)"), gbc);
         gbc.gridx = 1;
-        formPanel.add(descriptionField, gbc);
+        formPanel.add(lengthField, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 3;
+        formPanel.add(new JLabel("Elevation (m):"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(elevationField, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 4;
+        formPanel.add(new JLabel("Difficulty (0-5)"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(difficultyField, gbc);
+        gbc.gridx = 0; gbc.gridy = 5;
         
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Trail");
@@ -107,45 +123,69 @@ public class OutdoorActivityUI extends JFrame {
         JButton deleteButton = new JButton("Delete Trail");
         JButton clearButton = new JButton("Clear");
         JButton viewDetailsButton = new JButton("View Length/Elevation Details");
+        JButton loadTableButton = new JButton("Load Trails");
         
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(clearButton);
         buttonPanel.add(viewDetailsButton);
+        buttonPanel.add(loadTableButton);
         
-        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;
+        gbc.gridx = 0; gbc.gridy = 6; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        String[] trailColumns = {"Trail ID", "Name", "Description"};
+        String[] trailColumns = {"Trail ID", "Name", "Length", "Elevation", "Difficulty"};
         trailTableModel = new DefaultTableModel(trailColumns, 0);
         JTable trailTable = new JTable(trailTableModel);
         JScrollPane trailScrollPane = new JScrollPane(trailTable);
         trailScrollPane.setBorder(new TitledBorder("Trails List"));
         
+        
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadTrails(trailTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+            boolean inserted = insertOps.insertTrail(new Trail(
+                    Integer.parseInt(trailIdField.getText()),
+                    nameField.getText(),
+                    Integer.parseInt(lengthField.getText()),
+                    Integer.parseInt(elevationField.getText()),
+                    Integer.parseInt(difficultyField.getText())
+            ));
+            if (inserted) {
+                JOptionPane.showMessageDialog(this, "Trail added successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadTrails(trailTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to add trail.");
+            }
+            // System.out.println(dbOperations.getConnection() != null);
+        });
 
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(trailScrollPane, BorderLayout.CENTER);
         
         return panel;
     }
+
     
     private JPanel createPhotographerPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         
-        // Photographer panel
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Photographer Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // Form fields - Photographer
         JTextField photographerIdField = new JTextField(10);
         JTextField nameField = new JTextField(20);
         JTextField phoneField = new JTextField(15);
         JTextField emailField = new JTextField(25);
         
-        // Add form components
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Photographer ID:"), gbc);
         gbc.gridx = 1;
@@ -166,7 +206,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 1;
         formPanel.add(emailField, gbc);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Photographer");
         JButton updateButton = new JButton("Update Photographer");
@@ -183,7 +222,7 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        // Photographer table
+
         String[] photographerColumns = {"ID", "Name", "Phone", "Email"};
         photographerTableModel = new DefaultTableModel(photographerColumns, 0);
         JTable photographerTable = new JTable(photographerTableModel);
@@ -199,7 +238,6 @@ public class OutdoorActivityUI extends JFrame {
     private JPanel createCamperPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         
-        // Camper form panel
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Camper Information"));
         GridBagConstraints gbc = new GridBagConstraints();
@@ -218,7 +256,7 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 1;
         formPanel.add(tentCapacityField, gbc);
         
-        // Buttons
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Camper");
         JButton updateButton = new JButton("Update Camper");
@@ -235,7 +273,7 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        // Camper table
+
         String[] camperColumns = {"Camper ID", "Tent Capacity"};
         camperTableModel = new DefaultTableModel(camperColumns, 0);
         JTable camperTable = new JTable(camperTableModel);
@@ -251,13 +289,12 @@ public class OutdoorActivityUI extends JFrame {
     private JPanel createReviewPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         
-        // Review form panel
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Review Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // Form fields based on Review.java
         JTextField reviewIdField = new JTextField(10);
         JTextField titleField = new JTextField(30);
         JTextArea bodyArea = new JTextArea(4, 30);
@@ -265,7 +302,6 @@ public class OutdoorActivityUI extends JFrame {
         JSpinner scoreSpinner = new JSpinner(new SpinnerNumberModel(5, 1, 10, 1));
         JTextField trailIdField = new JTextField(10);
         
-        // Add form components
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Review ID:"), gbc);
         gbc.gridx = 1;
@@ -292,7 +328,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 1;
         formPanel.add(trailIdField, gbc);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Review");
         JButton updateButton = new JButton("Update Review");
@@ -307,7 +342,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        // Review table
         String[] reviewColumns = {"Review ID", "Title", "Score", "Trail ID", "Date"};
         reviewTableModel = new DefaultTableModel(reviewColumns, 0);
         JTable reviewTable = new JTable(reviewTableModel);
@@ -324,13 +358,11 @@ public class OutdoorActivityUI extends JFrame {
     private JPanel createPhotoPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         
-        // Photo form panel
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Photo Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // Form fields based on PhotoOf.java
         JTextField photoIdField = new JTextField(10);
         JTextField uploadDateField = new JTextField(15);
         JTextField fValueField = new JTextField(10);
@@ -339,7 +371,6 @@ public class OutdoorActivityUI extends JFrame {
         JTextField isoField = new JTextField(10);
         JTextField locationIdField = new JTextField(10);
         
-        // Add form components
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Photo ID:"), gbc);
         gbc.gridx = 1;
@@ -375,7 +406,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 1;
         formPanel.add(locationIdField, gbc);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Photo");
         JButton viewButton = new JButton("View Photo");
@@ -390,7 +420,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 0; gbc.gridy = 7; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        // Photo table
         String[] photoColumns = {"Photo ID", "Upload Date", "F-Value", "ResX", "ResY", "ISO", "Location"};
         photoTableModel = new DefaultTableModel(photoColumns, 0);
         JTable photoTable = new JTable(photoTableModel);
@@ -406,18 +435,15 @@ public class OutdoorActivityUI extends JFrame {
     private JPanel createWeatherPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         
-        // Weather form panel
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Weather Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // Form fields based on WeatherInfo.java
         JTextField weatherIdField = new JTextField(10);
         JTextField timeField = new JTextField(15);
         JTextField locationIdField = new JTextField(10);
         
-        // Add form components
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Weather ID:"), gbc);
         gbc.gridx = 1;
@@ -433,7 +459,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 1;
         formPanel.add(locationIdField, gbc);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Weather Data");
         JButton viewTempHumidityButton = new JButton("View Temp/Humidity Details");
@@ -446,7 +471,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        // Weather table
         String[] weatherColumns = {"Weather ID", "Time", "Location ID"};
         weatherTableModel = new DefaultTableModel(weatherColumns, 0);
         JTable weatherTable = new JTable(weatherTableModel);
@@ -463,19 +487,16 @@ public class OutdoorActivityUI extends JFrame {
     private JPanel createLocationPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         
-        // Location form panel
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Location Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // Form fields based on Location.java
         JTextField locationIdField = new JTextField(10);
         JTextField nameField = new JTextField(20);
         JTextField latitudeField = new JTextField(15);
         JTextField longitudeField = new JTextField(15);
         
-        // Add form components
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Location ID:"), gbc);
         gbc.gridx = 1;
@@ -496,7 +517,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 1;
         formPanel.add(longitudeField, gbc);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Location");
         JButton updateButton = new JButton("Update Location");
@@ -511,7 +531,6 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
         
-        // Location table
         String[] locationColumns = {"Location ID", "Name", "Latitude", "Longitude"};
         DefaultTableModel locationTableModel = new DefaultTableModel(locationColumns, 0);
         JTable locationTable = new JTable(locationTableModel);
@@ -524,19 +543,6 @@ public class OutdoorActivityUI extends JFrame {
         return panel;
     }
     
-    
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getLookAndFeel());
-            } catch (UnsupportedLookAndFeelException e) {
-                System.err.println("Could not set system look and feel: " + e.getMessage());
-                // Continue with default look and feel
-            }
-            
-            new OutdoorActivityUI().setVisible(true);
-        });
-    }
 
     public void handleInsertTrail() {
     }
