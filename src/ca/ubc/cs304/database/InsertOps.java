@@ -103,12 +103,12 @@ public class InsertOps extends DatabaseConnectionHandler {
     // HikedTrail
     public boolean insertHikedTrail(HikedTrail hikedTrail) {
         try {
-            String query = "INSERT INTO Hiked_Trail (userID, trailID, timeTaken) VALUES (?, ?, ?)";
+            String query = "INSERT INTO Hiked_Trail (camperID, trailID, timeTaken) VALUES (?, ?, ?)";
             PrintablePreparedStatement ps = new PrintablePreparedStatement(getConnection().prepareStatement(query), query, false);
 
             ps.setInt(1, hikedTrail.getCamperID());
             ps.setInt(2, hikedTrail.getTrailID());
-            ps.setTime(3, hikedTrail.getTimeTaken());
+            ps.setFloat(3, hikedTrail.getTimeTaken());
 
             ps.executeUpdate();
             getConnection().commit();
@@ -152,7 +152,7 @@ public class InsertOps extends DatabaseConnectionHandler {
 
             ps.setInt(1, let.getLength());
             ps.setInt(2, let.getElevation());
-            ps.setTime(3, let.getEstimatedTime());
+            ps.setInt(3, let.getEstimatedTime());
 
             ps.executeUpdate();
             getConnection().commit();
@@ -195,7 +195,7 @@ public class InsertOps extends DatabaseConnectionHandler {
     // Photographer
     public boolean insertPhotographer(Photographer photographer) {
         try {
-            String query = "INSERT INTO Photographer (photographerID, name, trailHiked, distanceHiked, phoneNumber) VALUES (?, ?, ?, ?, ?, ?)";
+            String query = "INSERT INTO Photographer (photographerID, name, experience, trailHiked, distanceHiked, phoneNumber) VALUES (?, ?, ?, ?, ?, ?)";
             PrintablePreparedStatement ps = new PrintablePreparedStatement(getConnection().prepareStatement(query), query, false);
 
             ps.setInt(1, photographer.getPhotographerID());
@@ -252,7 +252,7 @@ public class InsertOps extends DatabaseConnectionHandler {
     // Review
     public boolean insertReview(Review review) {
         try {
-            String query = "INSERT INTO Review (reviewID, title, body, userID, timestamp, trailID, score) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            String query = "INSERT INTO Review (reviewID, title, body, camperID, timestamp, trailID, score) VALUES (?, ?, ?, ?, ?, ?, ?)";
             PrintablePreparedStatement ps = new PrintablePreparedStatement(getConnection().prepareStatement(query), query, false);
 
             ps.setInt(1, review.getReviewID());
@@ -265,7 +265,7 @@ public class InsertOps extends DatabaseConnectionHandler {
             }
 
             ps.setInt(4, review.getCamperID());
-            ps.setTime(5, review.getTimestamp());
+            ps.setTimestamp(5, review.getTimestamp());
             ps.setInt(6, review.getTrailID());
 
             if (review.getScore() == UNKNOWN) {
@@ -288,18 +288,18 @@ public class InsertOps extends DatabaseConnectionHandler {
     // SleepsAt
     public boolean insertSleepsAt(SleepsAt sleepsAt) {
         try {
-            String query = "INSERT INTO SleepsAt (camperID, latitude, longitude, checkInDate, checkOutDate) VALUES (?, ?, ?, ?)";
+            String query = "INSERT INTO SleepsAt (camperID, latitude, longitude, checkInDate, checkOutDate) VALUES (?, ?, ?, ?, ?)";
             PrintablePreparedStatement ps = new PrintablePreparedStatement(getConnection().prepareStatement(query), query, false);
 
             ps.setInt(1, sleepsAt.getCamperID());
             ps.setFloat(2, sleepsAt.getLatitude());
             ps.setFloat(3, sleepsAt.getLongitude());
-            ps.setDate(3, sleepsAt.getCheckInDate());
+            ps.setDate(4, sleepsAt.getCheckInDate());
 
             if (sleepsAt.getCheckOutDate() == null) {
-                ps.setNull(4, java.sql.Types.DATE);
+                ps.setNull(5, java.sql.Types.DATE);
             } else {
-                ps.setDate(4, sleepsAt.getCheckOutDate());
+                ps.setDate(5, sleepsAt.getCheckOutDate());
             }
 
             ps.executeUpdate();
@@ -343,7 +343,7 @@ public class InsertOps extends DatabaseConnectionHandler {
     // TempHumidityLocation
     public boolean insertTempHumidityLocation(TempHumidityLocation thl) {
         try {
-            String query = "INSERT INTO TempHumidityLocation (temp, humidity, latitude) VALUES (?, ?, ?)";
+            String query = "INSERT INTO TempHumidity_Location (temp, humidity, latitude) VALUES (?, ?, ?)";
             PrintablePreparedStatement ps = new PrintablePreparedStatement(getConnection().prepareStatement(query), query, false);
 
             ps.setFloat(1, thl.getTemp());
@@ -435,14 +435,14 @@ public class InsertOps extends DatabaseConnectionHandler {
     // WeatherInfo
     public boolean insertWeatherInfo(WeatherInfo weatherInfo) {
         try {
-            String query = "INSERT INTO Weather_Info (weatherID, longitude, temp, humidity, time) VALUES (?, ?, ?, ?, ?)";
+            String query = "INSERT INTO Weather_Info (weatherID, longitude, temp, humidity, timeAt) VALUES (?, ?, ?, ?, ?)";
             PrintablePreparedStatement ps = new PrintablePreparedStatement(getConnection().prepareStatement(query), query, false);
 
             ps.setInt(1, weatherInfo.getWeatherID());
             ps.setFloat(2, weatherInfo.getLongitude());
             ps.setFloat(3, weatherInfo.getTemp());
             ps.setInt(4, weatherInfo.getHumidity());
-            ps.setTime(5, weatherInfo.getTime());
+            ps.setDate(5, weatherInfo.getTime());
 
             ps.executeUpdate();
             getConnection().commit();

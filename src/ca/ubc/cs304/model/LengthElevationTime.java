@@ -1,13 +1,15 @@
 package ca.ubc.cs304.model;
 
 import java.sql.Time;
+import java.sql.Date;
+
 
 public class LengthElevationTime {
     private int length;
     private int elevation;
-    private Time estimatedTime;
+    private int estimatedTime;
 
-    public LengthElevationTime(int length, int elevation, Time estimatedTime) {
+    public LengthElevationTime(int length, int elevation, int estimatedTime) {
         this.length = length;
         this.elevation = elevation;
         this.estimatedTime = estimatedTime;
@@ -21,7 +23,7 @@ public class LengthElevationTime {
         return elevation;
     }
 
-    public Time getEstimatedTime() {
+    public int getEstimatedTime() {
         return estimatedTime;
     }
 }

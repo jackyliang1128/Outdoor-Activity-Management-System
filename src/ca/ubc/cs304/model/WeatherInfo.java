@@ -1,5 +1,6 @@
 package ca.ubc.cs304.model;
 
+import java.sql.Date;
 import java.sql.Time;
 
 public class WeatherInfo {
@@ -7,9 +8,9 @@ public class WeatherInfo {
     private float longitude;
     private float temp;
     private int humidity;
-    private Time time;
+    private Date time;
 
-    public WeatherInfo(int weatherID, float longitude, float temp, int humidity, Time time) {
+    public WeatherInfo(int weatherID, float longitude, float temp, int humidity, Date time) {
         this.weatherID = weatherID;
         this.longitude = longitude;
         this.temp = temp;
@@ -33,7 +34,7 @@ public class WeatherInfo {
         return humidity;
     }
 
-    public Time getTime() {
+    public Date getTime() {
         return time;
     }
 }

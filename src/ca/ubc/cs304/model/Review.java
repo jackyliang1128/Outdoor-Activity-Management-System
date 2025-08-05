@@ -1,5 +1,6 @@
 package ca.ubc.cs304.model;
 
+import java.sql.Timestamp;
 import java.sql.Time;
 
 public class Review {
@@ -7,11 +8,11 @@ public class Review {
     private String title;
     private String body;
     private int camperID;
-    private Time timestamp;
+    private Timestamp timestamp;
     private int trailID;
     private int score;
 
-    public Review(int reviewID, String title, String body, int camperID, Time timestamp, int trailID, int score) {
+    public Review(int reviewID, String title, String body, int camperID, Timestamp timestamp, int trailID, int score) {
         this.reviewID = reviewID;
         this.title = title;
         this.body = body;
@@ -37,7 +38,7 @@ public class Review {
         return camperID;
     }
 
-    public Time getTimestamp() {
+    public Timestamp getTimestamp() {
         return timestamp;
     }
 

@@ -5,9 +5,9 @@ import java.sql.Time;
 public class HikedTrail {
     private int camperID;
     private int trailID;
-    private Time timeTaken;
+    private float timeTaken;
 
-    public HikedTrail(int camperID, int trailID, Time timeTaken) {
+    public HikedTrail(int camperID, int trailID, float timeTaken) {
         this.camperID = camperID;
         this.trailID = trailID;
         this.timeTaken = timeTaken;
@@ -21,7 +21,7 @@ public class HikedTrail {
         return trailID;
     }
 
-    public Time getTimeTaken() {
+    public float getTimeTaken() {
         return timeTaken;
     }
 }

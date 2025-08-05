@@ -12,7 +12,7 @@ public class PhotoOf {
     private float fValue;
     private Date uploadDate;
 
-    public PhotoOf(float latitude, float longitude, int photoID, int resX, int resY, int iso, float fValue, Date uploadDate) {
+    public PhotoOf(int photoID, float latitude, float longitude, int resX, int resY, int iso, float fValue, Date uploadDate) {
         this.latitude = latitude;
         this.longitude = longitude;
         this.photoID = photoID;
