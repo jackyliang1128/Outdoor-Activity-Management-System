@@ -1,5 +1,6 @@
 package ca.ubc.cs304.ui;
 
+import ca.ubc.cs304.database.CreateOps;
 import ca.ubc.cs304.database.DatabaseConnectionHandler;
 import ca.ubc.cs304.database.InsertOps;
 import ca.ubc.cs304.database.LoadOps;
@@ -23,6 +24,8 @@ public class OutdoorActivityUI extends JFrame {
     public OutdoorActivityUI(DatabaseConnectionHandler dbHandler) {
         initializeUI();
         this.dbOperations = dbHandler;
+        
+        CreateOps createOps = new CreateOps(dbOperations.getConnection());
     }
     
     private void initializeUI() {

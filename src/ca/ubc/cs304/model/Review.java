@@ -6,16 +6,16 @@ public class Review {
     private int reviewID;
     private String title;
     private String body;
-    private int userID;
+    private int camperID;
     private Time timestamp;
     private int trailID;
     private int score;
 
-    public Review(int reviewID, String title, String body, int userID, Time timestamp, int trailID, int score) {
+    public Review(int reviewID, String title, String body, int camperID, Time timestamp, int trailID, int score) {
         this.reviewID = reviewID;
         this.title = title;
         this.body = body;
-        this.userID = userID;
+        this.camperID = camperID;
         this.timestamp = timestamp;
         this.trailID = trailID;
         this.score = score;
@@ -33,8 +33,8 @@ public class Review {
         return body;
     }
 
-    public int getUserID() {
-        return userID;
+    public int getCamperID() {
+        return camperID;
     }
 
     public Time getTimestamp() {

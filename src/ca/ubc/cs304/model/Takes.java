@@ -1,16 +1,16 @@
 package ca.ubc.cs304.model;
 
 public class Takes {
-    private int userID;
+    private int photographerID;
     private int photoID;
 
-    public Takes(int userID, int photoID) {
-        this.userID = userID;
+    public Takes(int photographerID, int photoID) {
+        this.photographerID = photographerID;
         this.photoID = photoID;
     }
 
-    public int getUserID() {
-        return userID;
+    public int getPhotographerID() {
+        return photographerID;
     }
 
     public int getPhotoID() {

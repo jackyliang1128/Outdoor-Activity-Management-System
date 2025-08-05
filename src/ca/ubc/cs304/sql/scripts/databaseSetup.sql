@@ -86,17 +86,12 @@ INSERT INTO Photo_Of VALUES (49.295, -123.135, 3, 3840, 2160, 100, 4.0, TO_DATE(
 INSERT INTO Photo_Of VALUES (49.31, -123.1, 4, 1920, 1080, 800, 1.8, TO_DATE('2025-07-22', 'YYYY-MM-DD'));
 INSERT INTO Photo_Of VALUES (49.24, -123.15, 5, 1280, 720, 1600, 2.2, TO_DATE('2025-07-23', 'YYYY-MM-DD'));
 
--- User table must exist before referencing it
-CREATE TABLE User (
-    UserID INT PRIMARY KEY,
-    UserName VARCHAR2(50)
-);
 
 CREATE TABLE Takes (
-    UserID INT,
+    PhotographerID INT,
     PhotoID INT NOT NULL,
-    PRIMARY KEY (UserID, PhotoID),
-    FOREIGN KEY (UserID) REFERENCES User(UserID),
+    PRIMARY KEY (PhotographerID, PhotoID),
+    FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID),
     FOREIGN KEY (PhotoID) REFERENCES Photo_Of(PhotoID)
 );
 
@@ -155,12 +150,11 @@ CREATE TABLE Review (
     ReviewID INT PRIMARY KEY,
     Title VARCHAR2(20),
     Body VARCHAR2(500),
-    UserID INT NOT NULL,
+    CamperID INT NOT NULL,
     Timestamp TIMESTAMP NOT NULL,
     TrailID INT NOT NULL,
     Score INT,
-    UNIQUE (UserID, TrailID, Timestamp),
-    FOREIGN KEY (UserID) REFERENCES User(UserID),
+    UNIQUE (CamperID, TrailID, Timestamp),
     FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)
 );
 
@@ -186,11 +180,11 @@ INSERT INTO Review VALUES (
 );
 
 CREATE TABLE Hiked_Trail (
-    UserID INT NOT NULL,
+    CamperID INT NOT NULL,
     TrailID INT NOT NULL,
     TimeTaken DATE NOT NULL,
-    PRIMARY KEY (UserID, TrailID, TimeTaken),
-    FOREIGN KEY (UserID) REFERENCES User(UserID),
+    PRIMARY KEY (CamperID, TrailID, TimeTaken),
+    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID),
     FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)
 );
 
@@ -217,31 +211,32 @@ INSERT INTO Camera VALUES (5, 'Canon', 'EOS 5D Mark IV', '30.4MP');
 CREATE TABLE Photographer (
     PhotographerID INTEGER PRIMARY KEY,
     Name VARCHAR2(50) NOT NULL UNIQUE,
-    Experience VARCHAR2(20)
+    Experience VARCHAR2(20),
+    TrailHiked INTEGER,
+    DistanceHiked FLOAT,
+    PhoneNumber VARCHAR2(15),
 );
 
-INSERT INTO Photographer VALUES (1, 'Alex Thompson', 'Professional');
-INSERT INTO Photographer VALUES (2, 'Maria Rodriguez', 'Advanced');
-INSERT INTO Photographer VALUES (3, 'David Kim', 'Intermediate');
-INSERT INTO Photographer VALUES (4, 'Jennifer Liu', 'Professional');
-INSERT INTO Photographer VALUES (5, 'Tom Mitchell', 'Beginner');
-
-CREATE TABLE TentPreferences (
-    TentType VARCHAR2(30) PRIMARY KEY
-);
+INSERT INTO Photographer VALUES (1, 'Alex Thompson', 'Professional', 8, 42.5, '555-1234');
+INSERT INTO Photographer VALUES (2, 'Maria Rodriguez', 'Advanced', 6, 31.2, '555-5678');
+INSERT INTO Photographer VALUES (3, 'David Kim', 'Intermediate', 4, 19.0, '555-9012');
+INSERT INTO Photographer VALUES (4, 'Jennifer Liu', 'Professional', 10, 55.7, '555-3456');
+INSERT INTO Photographer VALUES (5, 'Tom Mitchell', 'Beginner', 2, 7.3, '555-7890');
 
 CREATE TABLE Camper (
     CamperID INTEGER PRIMARY KEY,
     Name VARCHAR2(50) NOT NULL UNIQUE,
     TentType VARCHAR2(30),
-    FOREIGN KEY (TentType) REFERENCES TentPreferences(TentType)
+    TrailHiked INTEGER,
+    DistanceHiked FLOAT,
+    PhoneNumber VARCHAR2(15),
 );
 
-INSERT INTO Camper VALUES (1, 'Steve Adams', 'Backpacking');
-INSERT INTO Camper VALUES (2, 'Karen White', 'Family');
-INSERT INTO Camper VALUES (3, 'Paul Brown', 'Ultralight');
-INSERT INTO Camper VALUES (4, 'Diana Taylor', 'Car Camping');
-INSERT INTO Camper VALUES (5, 'Mark Johnson', 'Mountaineering');
+INSERT INTO Camper VALUES (1, 'Steve Adams', 'Backpacking', 5, 24.0, '555-1111');
+INSERT INTO Camper VALUES (2, 'Karen White', 'Family', 3, 12.6, '555-2222');
+INSERT INTO Camper VALUES (3, 'Paul Brown', 'Ultralight', 6, 29.4, '555-3333');
+INSERT INTO Camper VALUES (4, 'Diana Taylor', 'Car Camping', 4, 15.2, '555-4444');
+INSERT INTO Camper VALUES (5, 'Mark Johnson', 'Mountaineering', 7, 38.1, '555-5555');
 
 CREATE TABLE Has (
     PhotographerID INTEGER,
