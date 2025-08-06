@@ -711,13 +711,13 @@ public class OutdoorActivityUI extends JFrame {
         formPanel.add(tempField, gbc);
 
         gbc.gridx = 0;
-        gbc.gridy = 2;
+        gbc.gridy = 3;
         formPanel.add(new JLabel("Humidty:"), gbc);
         gbc.gridx = 1;
         formPanel.add(humidtyField, gbc);
 
         gbc.gridx = 0;
-        gbc.gridy = 2;
+        gbc.gridy = 4;
         formPanel.add(new JLabel("Time (yyyy-mm-dd):"), gbc);
         gbc.gridx = 1;
         formPanel.add(timeField, gbc);
@@ -740,7 +740,7 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
 
-        String[] weatherColumns = { "Weather ID", "Time", "Location ID" };
+        String[] weatherColumns = { "Weather ID", "Longitude", "Temp", "Humidity", "Time" };
         weatherTableModel = new DefaultTableModel(weatherColumns, 0);
         JTable weatherTable = new JTable(weatherTableModel);
         JScrollPane weatherScrollPane = new JScrollPane(weatherTable);
