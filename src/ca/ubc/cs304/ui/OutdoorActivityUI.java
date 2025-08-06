@@ -2,6 +2,7 @@ package ca.ubc.cs304.ui;
 
 import ca.ubc.cs304.database.CreateOps;
 import ca.ubc.cs304.database.DatabaseConnectionHandler;
+import ca.ubc.cs304.database.DeleteOps;
 import ca.ubc.cs304.database.InsertOps;
 import ca.ubc.cs304.database.LoadOps;
 
@@ -10,6 +11,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.sql.Date;
+import java.sql.Time;
 import java.sql.Timestamp;
 
 import ca.ubc.cs304.model.*;
@@ -143,15 +145,15 @@ public class OutdoorActivityUI extends JFrame {
         JButton addButton = new JButton("Add Trail");
         JButton updateButton = new JButton("Update Trail");
         JButton deleteButton = new JButton("Delete Trail");
-        JButton clearButton = new JButton("Clear");
-        JButton viewDetailsButton = new JButton("View Length/Elevation Details");
+        // JButton clearButton = new JButton("Clear");
+        // JButton viewDetailsButton = new JButton("View Length/Elevation Details");
         JButton loadTableButton = new JButton("Load Trails");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
-        buttonPanel.add(clearButton);
-        buttonPanel.add(viewDetailsButton);
+        // buttonPanel.add(clearButton);
+        // buttonPanel.add(viewDetailsButton);
         buttonPanel.add(loadTableButton);
 
         gbc.gridx = 0;
@@ -186,6 +188,18 @@ public class OutdoorActivityUI extends JFrame {
                 JOptionPane.showMessageDialog(this, "Failed to add trail.");
             }
             // System.out.println(dbOperations.getConnection() != null);
+        });
+
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteTrail(Integer.parseInt(trailIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Trail deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadTrails(trailTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete trail.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -251,15 +265,15 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Photographer");
         JButton deleteButton = new JButton("Delete Photographer");
         JButton loadTableButton = new JButton("Load Photographer");
-        JButton clearButton = new JButton("Clear");
-        JButton viewCamerasButton = new JButton("View Cameras");
+        // JButton clearButton = new JButton("Clear");
+        // JButton viewCamerasButton = new JButton("View Cameras");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
-        buttonPanel.add(viewCamerasButton);
+        // buttonPanel.add(clearButton);
+        // buttonPanel.add(viewCamerasButton);
 
         gbc.gridx = 0;
         gbc.gridy = 6;
@@ -296,6 +310,18 @@ public class OutdoorActivityUI extends JFrame {
                 }
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deletePhotographer(Integer.parseInt(photographerIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Photographer deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadPhotographer(photographerTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Photographer.");
             }
         });
 
@@ -362,15 +388,15 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Camper");
         JButton deleteButton = new JButton("Delete Camper");
         JButton loadTableButton = new JButton("Load Camper");
-        JButton clearButton = new JButton("Clear");
-        JButton viewSleepingButton = new JButton("View Sleeping Locations");
+        // JButton clearButton = new JButton("Clear");
+        // JButton viewSleepingButton = new JButton("View Sleeping Locations");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
-        buttonPanel.add(viewSleepingButton);
+        // buttonPanel.add(clearButton);
+        // buttonPanel.add(viewSleepingButton);
 
         gbc.gridx = 0;
         gbc.gridy = 6;
@@ -410,9 +436,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadCamper(camperTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteCamper(Integer.parseInt(camperIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Camper deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadCamper(camperTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Camper.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -488,13 +521,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Review");
         JButton deleteButton = new JButton("Delete Review");
         JButton loadTableButton = new JButton("Load Review");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 7;
@@ -535,9 +568,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadReview(reviewTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteReview(Integer.parseInt(reviewIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Review deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadReview(reviewTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Review.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -617,13 +657,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton viewButton = new JButton("View Photo");
         JButton deleteButton = new JButton("Delete Photo");
         JButton loadTableButton = new JButton("Load Photo");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(viewButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 8;
@@ -667,9 +707,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadPhotoOf(photoTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deletePhotoOf(Integer.parseInt(photoIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Photo deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadPhotoOf(photoTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Photo.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -726,16 +773,16 @@ public class OutdoorActivityUI extends JFrame {
 
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Weather Data");
-        JButton viewTempHumidityButton = new JButton("View Temp/Humidity Details");
+        // JButton viewTempHumidityButton = new JButton("View Temp/Humidity Details");
         JButton deleteButton = new JButton("Delete Weather");
         JButton loadTableButton = new JButton("Load Weather");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
-        buttonPanel.add(viewTempHumidityButton);
+        // buttonPanel.add(viewTempHumidityButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 5;
@@ -775,9 +822,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadWeatherInfo(weatherTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteWeatherInfo(Integer.parseInt(weatherIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Weather deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadWeatherInfo(weatherTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Weather.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -829,13 +883,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Location");
         JButton deleteButton = new JButton("Delete Location");
         JButton loadTableButton = new JButton("Load Location");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -873,9 +927,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadLocation(locationTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteLocation(Float.parseFloat(latitudeField.getText()), Float.parseFloat(longitudeField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Location deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadLocation(locationTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Location.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -926,13 +987,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton addButton = new JButton("Add Camera");
         JButton updateButton = new JButton("Update Camera");
         JButton deleteButton = new JButton("Delete Camera");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
         JButton loadTableButton = new JButton("Load Camera");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
         buttonPanel.add(loadTableButton);
 
         gbc.gridx = 0;
@@ -970,9 +1031,16 @@ public class OutdoorActivityUI extends JFrame {
             // System.out.println(dbOperations.getConnection() != null);
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadCamera(cameraTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteCamera(Integer.parseInt(cameraIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Camera deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadCamera(cameraTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Camera.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1017,13 +1085,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Ownership");
         JButton deleteButton = new JButton("Delete Ownership");
         JButton loadTableButton = new JButton("Load Ownerships");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -1061,9 +1129,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadHas(hasTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteHas(Integer.parseInt(photographerIdField.getText()), Integer.parseInt(cameraIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Ownership deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadHas(hasTableModel);;
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Ownership.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1108,13 +1183,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Hiked Trail");
         JButton deleteButton = new JButton("Delete Hiked Trail");
         JButton loadTableButton = new JButton("Load Hiked Trail");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -1151,9 +1226,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadHikedTrail(hikedTrailTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteHikedTrail(Integer.parseInt(camperIdField.getText()), Integer.parseInt(trailIdField.getText()), Time.valueOf(timeTakenField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Hiked Trails deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadHikedTrail(hikedTrailTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Hiked Trails.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1198,13 +1280,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Trail Location");
         JButton deleteButton = new JButton("Delete Trail Location");
         JButton loadTableButton = new JButton("Load Trail Location");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -1241,9 +1323,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadIsAt(isAtTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteIsAt(Integer.parseInt(trailIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Trail is at Location deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadIsAt(isAtTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Trail is at Location.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1288,13 +1377,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Length Elevation Time");
         JButton deleteButton = new JButton("Delete Length Elevation Time");
         JButton loadTableButton = new JButton("Load Length Elevation Time");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -1331,9 +1420,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadLengthElevationTime(lengthElevationTimeTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteLengthElevationTime(Integer.parseInt(lengthField.getText()), Integer.parseInt(elevationField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Length Elevation Time is at Location deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadLengthElevationTime(lengthElevationTimeTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Length Elevation Time.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1392,13 +1488,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Camper Sleeps At");
         JButton deleteButton = new JButton("Delete Camper Sleeps At");
         JButton loadTableButton = new JButton("Load Camper Sleeps At");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 5;
@@ -1440,6 +1536,18 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteSleepsAt(Integer.parseInt(camperIdField.getText()), Float.parseFloat(latitudeField.getText()), Float.parseFloat(longitudeField.getText()), Date.valueOf(checkInDateField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Camper Sleeps at Location deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadSleepsAt(sleepsAtTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Camper Sleeps at Location.");
+            }
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(sleepsAtScrollPane, BorderLayout.CENTER);
 
@@ -1475,13 +1583,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Photographer Takes Photo");
         JButton deleteButton = new JButton("Delete Photographer Takes Photo");
         JButton loadTableButton = new JButton("Load Photographer Takes Photo");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 2;
@@ -1517,6 +1625,17 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteTakes(Integer.parseInt(photoIdField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Photo taken by Photographer deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadTakes(takesTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Photo taken by Photographer.");
+            }
+        });
 
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(takesScrollPane, BorderLayout.CENTER);
@@ -1560,13 +1679,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update Temp Humidity Location");
         JButton deleteButton = new JButton("Delete Temp Humidity Location");
         JButton loadTableButton = new JButton("Load Temp Humidity Location");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -1603,9 +1722,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadTempHumidityLocation(tempHumidityLocationTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteTempHumidityLocation(Float.parseFloat(tempField.getText()), Integer.parseInt(humidityField.getText()));
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "Temp Humidity Location deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadTempHumidityLocation(tempHumidityLocationTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete Temp Humidity Location.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1650,13 +1776,13 @@ public class OutdoorActivityUI extends JFrame {
         JButton updateButton = new JButton("Update TrailUSP");
         JButton deleteButton = new JButton("Delete TrailUSP");
         JButton loadTableButton = new JButton("Load TrailUSP");
-        JButton clearButton = new JButton("Clear");
+        // JButton clearButton = new JButton("Clear");
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(loadTableButton);
-        buttonPanel.add(clearButton);
+        // buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -1693,9 +1819,16 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
-        loadTableButton.addActionListener(e -> {
-            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
-            loadOps.loadTrailUSP(trailUSPTableModel);
+        deleteButton.addActionListener(e -> {
+            DeleteOps deleteOps = new DeleteOps(dbOperations.getConnection());
+            boolean deleted = deleteOps.deleteTrailUSP(Integer.parseInt(trailIdField.getText()), tagNameField.getText());
+            if (deleted) {
+                JOptionPane.showMessageDialog(this, "TrailUSP deleted successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadTrailUSP(trailUSPTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete TrailUSP.");
+            }
         });
 
         panel.add(formPanel, BorderLayout.NORTH);

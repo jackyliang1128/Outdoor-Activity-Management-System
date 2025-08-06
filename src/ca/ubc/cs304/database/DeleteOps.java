@@ -135,10 +135,10 @@ public class DeleteOps extends DatabaseConnectionHandler {
         }
     }
 
-    public boolean deleteHikedTrail(int userID, int trailID, Time timeTaken) {
-        String sql = "DELETE FROM Hiked_Trail WHERE UserID = ? AND TrailID = ? AND TimeTaken = ?";
+    public boolean deleteHikedTrail(int camperID, int trailID, Time timeTaken) {
+        String sql = "DELETE FROM Hiked_Trail WHERE CamperID = ? AND TrailID = ? AND TimeTaken = ?";
         try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, userID);
+            stmt.setInt(1, camperID);
             stmt.setInt(2, trailID);
             stmt.setTime(3, timeTaken);
             stmt.executeUpdate();
@@ -198,12 +198,13 @@ public class DeleteOps extends DatabaseConnectionHandler {
         }
     }
 
-    public boolean deleteSleepsAt(int camperID, int locationID, Date checkInDate) {
-        String sql = "DELETE FROM SleepsAt WHERE CamperID = ? AND LocationID = ? AND CheckInDate = ?";
+    public boolean deleteSleepsAt(int camperID, float latitude, float longitude, Date checkInDate) {
+        String sql = "DELETE FROM SleepsAt WHERE CamperID = ? AND Latitude = ? AND Longitude = ? AND CheckInDate = ?";
         try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
             stmt.setInt(1, camperID);
-            stmt.setInt(2, locationID);
-            stmt.setDate(3, checkInDate);
+            stmt.setFloat(2, latitude);
+            stmt.setFloat(3, longitude);
+            stmt.setDate(4, checkInDate);
             stmt.executeUpdate();
             return true;
         } catch (SQLException e) {
