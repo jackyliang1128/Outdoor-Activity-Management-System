@@ -82,6 +82,7 @@ public class CreateOps extends InsertOps {
                 "Longitude FLOAT, " +
                 "Name VARCHAR2(20) UNIQUE, " +
                 "PRIMARY KEY (Latitude, Longitude)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -108,6 +109,7 @@ public class CreateOps extends InsertOps {
                 "Humidity INT, " +
                 "Latitude FLOAT, " +
                 "PRIMARY KEY (Temp, Humidity)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -135,6 +137,7 @@ public class CreateOps extends InsertOps {
                 "Longitude FLOAT, " +
                 "PRIMARY KEY (TrailID), " +
                 "FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -163,6 +166,7 @@ public class CreateOps extends InsertOps {
                 "Humidity INT, " +
                 "TimeAt DATE, " +
                 "FOREIGN KEY (Temp, Humidity) REFERENCES TempHumidity_Location(Temp, Humidity)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -194,6 +198,7 @@ public class CreateOps extends InsertOps {
                 "f_value FLOAT, " +
                 "UploadDate DATE, " +
                 "FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -222,6 +227,7 @@ public class CreateOps extends InsertOps {
                 "TrailHiked INTEGER, " +
                 "DistanceHiked FLOAT, " +
                 "PhoneNumber VARCHAR2(15)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -251,6 +257,7 @@ public class CreateOps extends InsertOps {
                 "TrailHiked INTEGER, " +
                 "DistanceHiked FLOAT, " +
                 "PhoneNumber VARCHAR2(15)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -278,6 +285,7 @@ public class CreateOps extends InsertOps {
                 "PRIMARY KEY (PhotographerID, PhotoID), " +
                 "FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID), " +
                 "FOREIGN KEY (PhotoID) REFERENCES Photo_Of(PhotoID)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -304,6 +312,7 @@ public class CreateOps extends InsertOps {
                 "Elevation INT NOT NULL, " +
                 "EstimatedTime INT NOT NULL, " +
                 "PRIMARY KEY (Length, Elevation)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -334,6 +343,7 @@ public class CreateOps extends InsertOps {
                 "PRIMARY KEY (TrailID), " +
                 "UNIQUE (Name), " +
                 "FOREIGN KEY (Length, Elevation) REFERENCES LengthElevationTime(Length, Elevation)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -361,6 +371,7 @@ public class CreateOps extends InsertOps {
                 "Description VARCHAR2(50) NOT NULL, " +
                 "PRIMARY KEY (TrailID, TagName), " +
                 "FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -393,6 +404,7 @@ public class CreateOps extends InsertOps {
                 "UNIQUE (CamperID, TrailID, Timestamp), " +
                 "FOREIGN KEY (CamperID) REFERENCES Camper(CamperID), " +
                 "FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -424,6 +436,7 @@ public class CreateOps extends InsertOps {
                 "PRIMARY KEY (CamperID, TrailID, TimeTaken), " +
                 "FOREIGN KEY (CamperID) REFERENCES Camper(CamperID), " +
                 "FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -451,6 +464,7 @@ public class CreateOps extends InsertOps {
                 "Model VARCHAR2(50) NOT NULL, " +
                 "Resolution VARCHAR2(20), " +
                 "UNIQUE (Brand, Model)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -479,6 +493,7 @@ public class CreateOps extends InsertOps {
                 "PRIMARY KEY (PhotographerID, CameraID), " +
                 "FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID), " +
                 "FOREIGN KEY (CameraID) REFERENCES Camera(CameraID)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
@@ -511,6 +526,7 @@ public class CreateOps extends InsertOps {
                 "FOREIGN KEY (CamperID) REFERENCES Camper(CamperID), " +
                 "FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude), " +
                 "CHECK (CheckOutDate >= CheckInDate)" +
+                "ON DELETE CASCADE" +
                 ")";
 
         PrintablePreparedStatement ps = new PrintablePreparedStatement(connection.prepareStatement(query), query,
