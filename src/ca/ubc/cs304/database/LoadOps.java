@@ -38,5 +38,50 @@ public class LoadOps extends DatabaseConnectionHandler {
             System.out.println(EXCEPTION_TAG + " " + e.getMessage());
         }
     }
-    
+
+    public void loadPhotographer(DefaultTableModel photographerTableModel) {
+    }
+
+    public void loadCamper(DefaultTableModel camperTableModel) {
+    }
+
+    public void loadReview(DefaultTableModel reviewTableModel) {
+    }
+
+    public void loadPhotoOf(DefaultTableModel photoTableModel) {
+    }
+
+    public void loadWeatherInfo(DefaultTableModel weatherTableModel) {
+    }
+
+    public void loadLocation(DefaultTableModel locationTableModel) {
+    }
+
+    public void loadCamera(DefaultTableModel cameraTableModel) {
+    }
+
+    public void loadHas(DefaultTableModel hasTableModel) {
+    }
+
+    public void loadHikedTrail(DefaultTableModel hikedTrailTableModel) {
+        
+    }
+
+    public void loadIsAt(DefaultTableModel isAtTableModel) {
+    }
+
+    public void loadLengthElevationTime(DefaultTableModel lengthElevationTimeTableModel) {
+    }
+
+    public void loadSleepsAt(DefaultTableModel sleepsAtTableModel) {
+    }
+
+    public void loadTakes(DefaultTableModel takesTableModel) {
+    }
+
+    public void loadTempHumidityLocation(DefaultTableModel tempHumidityLocationTableModel) {
+    }
+
+    public void loadTrailUSP(DefaultTableModel trailUSPTableModel) {
+    }
 }

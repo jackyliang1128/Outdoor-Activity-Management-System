@@ -9,6 +9,9 @@ import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.sql.Date;
+import java.sql.Timestamp;
+
 import ca.ubc.cs304.model.*;
 
 public class OutdoorActivityUI extends JFrame {
@@ -17,24 +20,37 @@ public class OutdoorActivityUI extends JFrame {
     private DefaultTableModel photographerTableModel;
     private DefaultTableModel reviewTableModel;
     private DefaultTableModel photoTableModel;
+
     private DefaultTableModel weatherTableModel;
     private DefaultTableModel camperTableModel;
+    private DefaultTableModel locationTableModel;
+
+    private DefaultTableModel cameraTableModel;
+    private DefaultTableModel hasTableModel;
+    private DefaultTableModel hikedTrailTableModel;
+    private DefaultTableModel isAtTableModel;
+    private DefaultTableModel lengthElevationTimeTableModel;
+    private DefaultTableModel sleepsAtTableModel;
+    private DefaultTableModel takesTableModel;
+    private DefaultTableModel tempHumidityLocationTableModel;
+    private DefaultTableModel trailUSPTableModel;
+
     private DatabaseConnectionHandler dbOperations;
-    
+
     public OutdoorActivityUI(DatabaseConnectionHandler dbHandler) {
         initializeUI();
         this.dbOperations = dbHandler;
-        
+
         CreateOps createOps = new CreateOps(dbOperations.getConnection());
     }
-    
+
     private void initializeUI() {
         setTitle("Outdoor Activity Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
-        
+
         tabbedPane = new JTabbedPane();
-        
+
         tabbedPane.addTab("Trails", createTrailPanel());
         tabbedPane.addTab("Photographers", createPhotographerPanel());
         tabbedPane.addTab("Campers", createCamperPanel());
@@ -42,84 +58,100 @@ public class OutdoorActivityUI extends JFrame {
         tabbedPane.addTab("Photos", createPhotoPanel());
         tabbedPane.addTab("Weather", createWeatherPanel());
         tabbedPane.addTab("Locations", createLocationPanel());
-        
+
+        tabbedPane.addTab("Camera", createCameraPanel());
+        tabbedPane.addTab("Has", createHasPanel());
+        tabbedPane.addTab("HikedTrail", createHikedTrailPanel());
+        tabbedPane.addTab("IsAt", createIsAtPanel());
+        tabbedPane.addTab("LengthElevationTime", createLengthElevationTimePanel());
+        tabbedPane.addTab("SleepsAt", createSleepsAtPanel());
+        tabbedPane.addTab("Takes", createTakesPanel());
+        tabbedPane.addTab("TempHumidityLocation", createTempHumidityLocationPanel());
+        tabbedPane.addTab("TrailUSP", createTrailUSPPanel());
+
         add(tabbedPane, BorderLayout.CENTER);
-        
+
         createMenuBar();
-        
+
         setSize(1400, 900);
         setLocationRelativeTo(null);
     }
-    
+
     private void createMenuBar() {
         JMenuBar menuBar = new JMenuBar();
-        
+
         JMenu fileMenu = new JMenu("File");
         JMenuItem connectDB = new JMenuItem("Connect to Database");
         JMenuItem disconnectDB = new JMenuItem("Disconnect");
         JMenuItem exitItem = new JMenuItem("Exit");
-        
+
         fileMenu.add(connectDB);
         fileMenu.add(disconnectDB);
         fileMenu.addSeparator();
         fileMenu.add(exitItem);
-        
+
         JMenu queryMenu = new JMenu("Queries");
         JMenuItem complexQuery = new JMenuItem("Complex Queries");
         JMenuItem reports = new JMenuItem("Generate Reports");
-        
+
         queryMenu.add(complexQuery);
         queryMenu.add(reports);
-        
+
         menuBar.add(fileMenu);
         menuBar.add(queryMenu);
-        
+
         setJMenuBar(menuBar);
-        
 
         exitItem.addActionListener(e -> System.exit(0));
     }
-    
+
     private JPanel createTrailPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Trail Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
+
         JTextField trailIdField = new JTextField(10);
         JTextField nameField = new JTextField(20);
         JTextField lengthField = new JTextField(10);
         JTextField elevationField = new JTextField(10);
         JTextField difficultyField = new JTextField(15);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Trail ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(trailIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
         formPanel.add(new JLabel("Name:"), gbc);
         gbc.gridx = 1;
         formPanel.add(nameField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
         formPanel.add(new JLabel("Length (km)"), gbc);
         gbc.gridx = 1;
         formPanel.add(lengthField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 3;
+        gbc.gridx = 0;
+        gbc.gridy = 3;
         formPanel.add(new JLabel("Elevation (m):"), gbc);
         gbc.gridx = 1;
         formPanel.add(elevationField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 4;
+        gbc.gridx = 0;
+        gbc.gridy = 4;
         formPanel.add(new JLabel("Difficulty (0-5)"), gbc);
         gbc.gridx = 1;
         formPanel.add(difficultyField, gbc);
-        gbc.gridx = 0; gbc.gridy = 5;
-        
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Trail");
         JButton updateButton = new JButton("Update Trail");
@@ -127,24 +159,25 @@ public class OutdoorActivityUI extends JFrame {
         JButton clearButton = new JButton("Clear");
         JButton viewDetailsButton = new JButton("View Length/Elevation Details");
         JButton loadTableButton = new JButton("Load Trails");
-        
+
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(clearButton);
         buttonPanel.add(viewDetailsButton);
         buttonPanel.add(loadTableButton);
-        
-        gbc.gridx = 0; gbc.gridy = 6; gbc.gridwidth = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
-        
-        String[] trailColumns = {"Trail ID", "Name", "Length", "Elevation", "Difficulty"};
+
+        String[] trailColumns = { "Trail ID", "Name", "Length", "Elevation", "Difficulty" };
         trailTableModel = new DefaultTableModel(trailColumns, 0);
         JTable trailTable = new JTable(trailTableModel);
         JScrollPane trailScrollPane = new JScrollPane(trailTable);
         trailScrollPane.setBorder(new TitledBorder("Trails List"));
-        
-        
+
         loadTableButton.addActionListener(e -> {
             LoadOps loadOps = new LoadOps(dbOperations.getConnection());
             loadOps.loadTrails(trailTableModel);
@@ -157,8 +190,7 @@ public class OutdoorActivityUI extends JFrame {
                     nameField.getText(),
                     Integer.parseInt(lengthField.getText()),
                     Integer.parseInt(elevationField.getText()),
-                    Integer.parseInt(difficultyField.getText())
-            ));
+                    Integer.parseInt(difficultyField.getText())));
             if (inserted) {
                 JOptionPane.showMessageDialog(this, "Trail added successfully.");
                 LoadOps loadOps = new LoadOps(dbOperations.getConnection());
@@ -171,382 +203,1459 @@ public class OutdoorActivityUI extends JFrame {
 
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(trailScrollPane, BorderLayout.CENTER);
-        
+
         return panel;
     }
 
-    
     private JPanel createPhotographerPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Photographer Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
+
         JTextField photographerIdField = new JTextField(10);
         JTextField nameField = new JTextField(20);
+        JTextField experienceField = new JTextField(20);
+        JTextField trailsField = new JTextField(10);
+        JTextField distanceField = new JTextField(10);
         JTextField phoneField = new JTextField(15);
-        JTextField emailField = new JTextField(25);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Photographer ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(photographerIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
         formPanel.add(new JLabel("Name:"), gbc);
         gbc.gridx = 1;
         formPanel.add(nameField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Experience:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(experienceField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        formPanel.add(new JLabel("Number Trails Hiked:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(trailsField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        formPanel.add(new JLabel("Distance Hiked:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(distanceField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
         formPanel.add(new JLabel("Phone:"), gbc);
         gbc.gridx = 1;
         formPanel.add(phoneField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 3;
-        formPanel.add(new JLabel("Email:"), gbc);
-        gbc.gridx = 1;
-        formPanel.add(emailField, gbc);
-        
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Photographer");
         JButton updateButton = new JButton("Update Photographer");
         JButton deleteButton = new JButton("Delete Photographer");
+        JButton loadTableButton = new JButton("Load Photographer");
         JButton clearButton = new JButton("Clear");
         JButton viewCamerasButton = new JButton("View Cameras");
-        
+
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
         buttonPanel.add(clearButton);
         buttonPanel.add(viewCamerasButton);
-        
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
-        formPanel.add(buttonPanel, gbc);
-        
 
-        String[] photographerColumns = {"ID", "Name", "Phone", "Email"};
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] photographerColumns = { "ID", "Name", "Experience", "Number Trails Hiked", "Distance Hiked", "Phone" };
         photographerTableModel = new DefaultTableModel(photographerColumns, 0);
         JTable photographerTable = new JTable(photographerTableModel);
         JScrollPane photographerScrollPane = new JScrollPane(photographerTable);
         photographerScrollPane.setBorder(new TitledBorder("Photographers List"));
-  
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadPhotographer(photographerTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertPhotographer(new Photographer(
+                        Integer.parseInt(photographerIdField.getText()),
+                        nameField.getText(),
+                        experienceField.getText(),
+                        Integer.parseInt(trailsField.getText()),
+                        Float.parseFloat(distanceField.getText()),
+                        phoneField.getText()));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Photographer inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadPhotographer(photographerTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Photographer");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(photographerScrollPane, BorderLayout.CENTER);
-        
+
         return panel;
     }
-    
+
     private JPanel createCamperPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Camper Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
+
         JTextField camperIdField = new JTextField(10);
+        JTextField nameField = new JTextField(20);
         JTextField tentCapacityField = new JTextField(10);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+        JTextField trailsField = new JTextField(10);
+        JTextField distanceField = new JTextField(10);
+        JTextField phoneField = new JTextField(15);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Camper ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(camperIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
-        formPanel.add(new JLabel("Tent Capacity:"), gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Name:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(nameField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Tent Type:"), gbc);
         gbc.gridx = 1;
         formPanel.add(tentCapacityField, gbc);
-        
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        formPanel.add(new JLabel("Number Trails Hiked:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(trailsField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        formPanel.add(new JLabel("Distance Hiked:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(distanceField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        formPanel.add(new JLabel("Phone:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(phoneField, gbc);
 
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Camper");
         JButton updateButton = new JButton("Update Camper");
         JButton deleteButton = new JButton("Delete Camper");
+        JButton loadTableButton = new JButton("Load Camper");
         JButton clearButton = new JButton("Clear");
         JButton viewSleepingButton = new JButton("View Sleeping Locations");
-        
+
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
         buttonPanel.add(clearButton);
         buttonPanel.add(viewSleepingButton);
-        
-        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
-        formPanel.add(buttonPanel, gbc);
-        
 
-        String[] camperColumns = {"Camper ID", "Tent Capacity"};
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] camperColumns = { "ID", "Name", "Tent Type:", "Number Trails Hiked", "Distance Hiked", "Phone" };
         camperTableModel = new DefaultTableModel(camperColumns, 0);
         JTable camperTable = new JTable(camperTableModel);
         JScrollPane camperScrollPane = new JScrollPane(camperTable);
         camperScrollPane.setBorder(new TitledBorder("Campers List"));
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadCamper(camperTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertCamper(new Camper(
+                        Integer.parseInt(camperIdField.getText()),
+                        nameField.getText(),
+                        tentCapacityField.getText(),
+                        Integer.parseInt(trailsField.getText()),
+                        Float.parseFloat(distanceField.getText()),
+                        phoneField.getText()));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Camper inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadCamper(camperTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Camper");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(camperScrollPane, BorderLayout.CENTER);
-        
+
         return panel;
     }
-    
+
     private JPanel createReviewPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
 
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Review Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
+
         JTextField reviewIdField = new JTextField(10);
         JTextField titleField = new JTextField(30);
         JTextArea bodyArea = new JTextArea(4, 30);
+        JTextField camperIdfField = new JTextField(10);
+        JTextField timeStampField = new JTextField(20);
         bodyArea.setLineWrap(true);
         JSpinner scoreSpinner = new JSpinner(new SpinnerNumberModel(5, 1, 10, 1));
         JTextField trailIdField = new JTextField(10);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Review ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(reviewIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
         formPanel.add(new JLabel("Title:"), gbc);
         gbc.gridx = 1;
         formPanel.add(titleField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
         formPanel.add(new JLabel("Review Body:"), gbc);
-        gbc.gridx = 1; gbc.fill = GridBagConstraints.BOTH;
+        gbc.gridx = 1;
+        gbc.fill = GridBagConstraints.BOTH;
         formPanel.add(new JScrollPane(bodyArea), gbc);
-        
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        formPanel.add(new JLabel("Camper ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(camperIdfField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        formPanel.add(new JLabel("Timestamp (yyyy-mm-dd hh:mm:ss):"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(timeStampField, gbc);
+
         gbc.fill = GridBagConstraints.NONE;
-        gbc.gridx = 0; gbc.gridy = 3;
+        gbc.gridx = 0;
+        gbc.gridy = 5;
         formPanel.add(new JLabel("Score (1-10):"), gbc);
         gbc.gridx = 1;
         formPanel.add(scoreSpinner, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 4;
+
+        gbc.gridx = 0;
+        gbc.gridy = 6;
         formPanel.add(new JLabel("Trail ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(trailIdField, gbc);
-        
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Review");
         JButton updateButton = new JButton("Update Review");
         JButton deleteButton = new JButton("Delete Review");
+        JButton loadTableButton = new JButton("Load Review");
         JButton clearButton = new JButton("Clear");
-        
+
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
         buttonPanel.add(clearButton);
-        
-        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 7;
+        gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
-        
-        String[] reviewColumns = {"Review ID", "Title", "Score", "Trail ID", "Date"};
+
+        String[] reviewColumns = { "Review ID", "Title", "Body", "Camper ID", "Score", "Trail ID", "timeStamp" };
         reviewTableModel = new DefaultTableModel(reviewColumns, 0);
         JTable reviewTable = new JTable(reviewTableModel);
         JScrollPane reviewScrollPane = new JScrollPane(reviewTable);
         reviewScrollPane.setBorder(new TitledBorder("Reviews List"));
-        
-       
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadReview(reviewTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertReview(new Review(
+                        Integer.parseInt(reviewIdField.getText()),
+                        titleField.getText(),
+                        bodyArea.getText(),
+                        Integer.parseInt(camperIdfField.getText()),
+                        Timestamp.valueOf(timeStampField.getText()),
+                        Integer.parseInt(trailIdField.getText()),
+                        (Integer) scoreSpinner.getValue()));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Review inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadReview(reviewTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Review");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(reviewScrollPane, BorderLayout.CENTER);
-        
+
         return panel;
     }
-    
+
     private JPanel createPhotoPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Photo Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
+
         JTextField photoIdField = new JTextField(10);
         JTextField uploadDateField = new JTextField(15);
         JTextField fValueField = new JTextField(10);
         JTextField resXField = new JTextField(10);
         JTextField resYField = new JTextField(10);
         JTextField isoField = new JTextField(10);
-        JTextField locationIdField = new JTextField(10);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+        JTextField latitudeField = new JTextField(10);
+        JTextField longitudeField = new JTextField(10);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Photo ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(photoIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
-        formPanel.add(new JLabel("Upload Date:"), gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Upload Date (yyyy-mm-dd):"), gbc);
         gbc.gridx = 1;
         formPanel.add(uploadDateField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
         formPanel.add(new JLabel("F-Value:"), gbc);
         gbc.gridx = 1;
         formPanel.add(fValueField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 3;
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
         formPanel.add(new JLabel("Resolution X:"), gbc);
         gbc.gridx = 1;
         formPanel.add(resXField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 4;
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
         formPanel.add(new JLabel("Resolution Y:"), gbc);
         gbc.gridx = 1;
         formPanel.add(resYField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 5;
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
         formPanel.add(new JLabel("ISO:"), gbc);
         gbc.gridx = 1;
         formPanel.add(isoField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 6;
-        formPanel.add(new JLabel("Location ID:"), gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        formPanel.add(new JLabel("Latitude:"), gbc);
         gbc.gridx = 1;
-        formPanel.add(locationIdField, gbc);
-        
+        formPanel.add(latitudeField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 7;
+        formPanel.add(new JLabel("Longitude:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(longitudeField, gbc);
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Photo");
         JButton viewButton = new JButton("View Photo");
         JButton deleteButton = new JButton("Delete Photo");
+        JButton loadTableButton = new JButton("Load Photo");
         JButton clearButton = new JButton("Clear");
-        
+
         buttonPanel.add(addButton);
         buttonPanel.add(viewButton);
         buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
         buttonPanel.add(clearButton);
-        
-        gbc.gridx = 0; gbc.gridy = 7; gbc.gridwidth = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 8;
+        gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
-        
-        String[] photoColumns = {"Photo ID", "Upload Date", "F-Value", "ResX", "ResY", "ISO", "Location"};
+
+        String[] photoColumns = { "Photo ID", "Upload Date", "F-Value", "ResX", "ResY", "ISO", "Latitude",
+                "Longitude" };
         photoTableModel = new DefaultTableModel(photoColumns, 0);
         JTable photoTable = new JTable(photoTableModel);
         JScrollPane photoScrollPane = new JScrollPane(photoTable);
         photoScrollPane.setBorder(new TitledBorder("Photos List"));
-        
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadPhotoOf(photoTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertPhotoOf(new PhotoOf(
+                        Integer.parseInt(photoIdField.getText()),
+                        Float.parseFloat(latitudeField.getText()),
+                        Float.parseFloat(longitudeField.getText()),
+                        Integer.parseInt(resXField.getText()),
+                        Integer.parseInt(resYField.getText()),
+                        Integer.parseInt(isoField.getText()),
+                        Float.parseFloat(fValueField.getText()),
+                        Date.valueOf(uploadDateField.getText())
+                        ));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Photo Of inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadPhotoOf(photoTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Photo");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(photoScrollPane, BorderLayout.CENTER);
-        
+
         return panel;
     }
-    
+
     private JPanel createWeatherPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Weather Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
+
         JTextField weatherIdField = new JTextField(10);
+        JTextField longitudeField = new JTextField(10);
+        JTextField tempField = new JTextField(10);
+        JTextField humidtyField = new JTextField(10);
         JTextField timeField = new JTextField(15);
-        JTextField locationIdField = new JTextField(10);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         formPanel.add(new JLabel("Weather ID:"), gbc);
         gbc.gridx = 1;
         formPanel.add(weatherIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
-        formPanel.add(new JLabel("Time:"), gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Longitude:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(longitudeField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Temp:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(tempField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Humidty:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(humidtyField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Time (yyyy-mm-dd):"), gbc);
         gbc.gridx = 1;
         formPanel.add(timeField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 2;
-        formPanel.add(new JLabel("Location ID:"), gbc);
-        gbc.gridx = 1;
-        formPanel.add(locationIdField, gbc);
-        
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Weather Data");
         JButton viewTempHumidityButton = new JButton("View Temp/Humidity Details");
+        JButton deleteButton = new JButton("Delete Weather");
+        JButton loadTableButton = new JButton("Load Weather");
         JButton clearButton = new JButton("Clear");
-        
+
         buttonPanel.add(addButton);
         buttonPanel.add(viewTempHumidityButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
         buttonPanel.add(clearButton);
-        
-        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
-        
-        String[] weatherColumns = {"Weather ID", "Time", "Location ID"};
+
+        String[] weatherColumns = { "Weather ID", "Time", "Location ID" };
         weatherTableModel = new DefaultTableModel(weatherColumns, 0);
         JTable weatherTable = new JTable(weatherTableModel);
         JScrollPane weatherScrollPane = new JScrollPane(weatherTable);
         weatherScrollPane.setBorder(new TitledBorder("Weather Data"));
-                
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadWeatherInfo(weatherTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertWeatherInfo(new WeatherInfo(
+                        Integer.parseInt(weatherIdField.getText()),
+                        Float.parseFloat(longitudeField.getText()),
+                        Float.parseFloat(tempField.getText()),
+                        Integer.parseInt(humidtyField.getText()),
+                        Date.valueOf(timeField.getText())
+                        ));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Weather inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadWeatherInfo(weatherTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Weather");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
 
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(weatherScrollPane, BorderLayout.CENTER);
-        
+
         return panel;
     }
-    
+
     private JPanel createLocationPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        
+
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(new TitledBorder("Location Information"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        
-        JTextField locationIdField = new JTextField(10);
+
+        // JTextField locationIdField = new JTextField(10);
         JTextField nameField = new JTextField(20);
         JTextField latitudeField = new JTextField(15);
         JTextField longitudeField = new JTextField(15);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
-        formPanel.add(new JLabel("Location ID:"), gbc);
-        gbc.gridx = 1;
-        formPanel.add(locationIdField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 1;
+
+        // gbc.gridx = 0;
+        // gbc.gridy = 0;
+        // gbc.anchor = GridBagConstraints.WEST;
+        // formPanel.add(new JLabel("Location ID:"), gbc);
+        // gbc.gridx = 1;
+        // formPanel.add(locationIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
         formPanel.add(new JLabel("Name:"), gbc);
         gbc.gridx = 1;
         formPanel.add(nameField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
         formPanel.add(new JLabel("Latitude:"), gbc);
         gbc.gridx = 1;
         formPanel.add(latitudeField, gbc);
-        
-        gbc.gridx = 0; gbc.gridy = 3;
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
         formPanel.add(new JLabel("Longitude:"), gbc);
         gbc.gridx = 1;
         formPanel.add(longitudeField, gbc);
-        
+
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Location");
         JButton updateButton = new JButton("Update Location");
         JButton deleteButton = new JButton("Delete Location");
+        JButton loadTableButton = new JButton("Load Location");
         JButton clearButton = new JButton("Clear");
-        
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] locationColumns = { "Name", "Latitude", "Longitude" };
+        locationTableModel = new DefaultTableModel(locationColumns, 0);
+        JTable locationTable = new JTable(locationTableModel);
+        JScrollPane locationScrollPane = new JScrollPane(locationTable);
+        locationScrollPane.setBorder(new TitledBorder("Locations List"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadLocation(locationTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertLocation(new Location(
+                        Float.parseFloat(latitudeField.getText()),
+                        Float.parseFloat(longitudeField.getText()),
+                        nameField.getText()
+                        ));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Location inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadLocation(locationTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Location");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(locationScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createCameraPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Camera Information"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField cameraIdField = new JTextField(10);
+        JTextField brandField = new JTextField(20);
+        JTextField modelField = new JTextField(10);
+        JTextField resolutionField = new JTextField(10);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Camera ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(cameraIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Brand:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(brandField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Model:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(modelField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        formPanel.add(new JLabel("Resolution"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(resolutionField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Camera");
+        JButton updateButton = new JButton("Update Camera");
+        JButton deleteButton = new JButton("Delete Camera");
+        JButton clearButton = new JButton("Clear");
+        JButton loadTableButton = new JButton("Load Camera");
+
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(clearButton);
-        
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
+        buttonPanel.add(loadTableButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
-        
-        String[] locationColumns = {"Location ID", "Name", "Latitude", "Longitude"};
-        DefaultTableModel locationTableModel = new DefaultTableModel(locationColumns, 0);
-        JTable locationTable = new JTable(locationTableModel);
-        JScrollPane locationScrollPane = new JScrollPane(locationTable);
-        locationScrollPane.setBorder(new TitledBorder("Locations List"));
-        
+
+        String[] cameraColumns = { "Camera ID", "Brand", "Model", "Resolution" };
+        cameraTableModel = new DefaultTableModel(cameraColumns, 0);
+        JTable cameraTable = new JTable(cameraTableModel);
+        JScrollPane cameraScrollPane = new JScrollPane(cameraTable);
+        cameraScrollPane.setBorder(new TitledBorder("Camera List"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadCamera(cameraTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+            boolean inserted = insertOps.insertCamera(new Camera(
+                    Integer.parseInt(cameraIdField.getText()),
+                    brandField.getText(),
+                    modelField.getText(),
+                    resolutionField.getText()
+
+            ));
+            if (inserted) {
+                JOptionPane.showMessageDialog(this, "Camera added successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadCamera(cameraTableModel);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to add camera.");
+            }
+            // System.out.println(dbOperations.getConnection() != null);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
-        panel.add(locationScrollPane, BorderLayout.CENTER);
-        
+        panel.add(cameraScrollPane, BorderLayout.CENTER);
+
         return panel;
     }
-    
 
-    public void handleInsertTrail() {
+    private Component createHasPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Photographer-Camera Ownership"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField photographerIdField = new JTextField(10);
+        JTextField cameraIdField = new JTextField(10);
+        JTextField purchaseDateField = new JTextField(15); // Expecting yyyy-mm-dd
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Photographer ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(photographerIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Camera ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(cameraIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Purchase Date (yyyy-mm-dd):"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(purchaseDateField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Ownership");
+        JButton updateButton = new JButton("Update Ownership");
+        JButton deleteButton = new JButton("Delete Ownership");
+        JButton loadTableButton = new JButton("Load Ownerships");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] hasColumns = { "Photographer ID", "Camera ID", "Purchase Date" };
+        hasTableModel = new DefaultTableModel(hasColumns, 0);
+        JTable hasTable = new JTable(hasTableModel);
+        JScrollPane hasScrollPane = new JScrollPane(hasTable);
+        hasScrollPane.setBorder(new TitledBorder("Ownerships"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadHas(hasTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                Date purchaseDate = Date.valueOf(purchaseDateField.getText());
+                boolean inserted = insertOps.insertHas(new Has(
+                        Integer.parseInt(photographerIdField.getText()),
+                        Integer.parseInt(cameraIdField.getText()),
+                        purchaseDate));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Ownership inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadHas(hasTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert ownership.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(hasScrollPane, BorderLayout.CENTER);
+
+        return panel;
     }
+
+    private Component createHikedTrailPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Camper Hiked Trail"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField camperIdField = new JTextField(10);
+        JTextField trailIdField = new JTextField(10);
+        JTextField timeTakenField = new JTextField(15);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Camper ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(camperIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Trail ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(trailIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Time Taken (min):"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(timeTakenField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Hiked Trail");
+        JButton updateButton = new JButton("Update Hiked Trail");
+        JButton deleteButton = new JButton("Delete Hiked Trail");
+        JButton loadTableButton = new JButton("Load Hiked Trail");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] hikedTrailColumns = { "Camper ID", "Trail ID", "Time Taken" };
+        hikedTrailTableModel = new DefaultTableModel(hikedTrailColumns, 0);
+        JTable hikedTrailTable = new JTable(hikedTrailTableModel);
+        JScrollPane hikedTrailScrollPane = new JScrollPane(hikedTrailTable);
+        hikedTrailScrollPane.setBorder(new TitledBorder("Camper Hiked Trail"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadHikedTrail(hikedTrailTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertHikedTrail(new HikedTrail(
+                        Integer.parseInt(camperIdField.getText()),
+                        Integer.parseInt(trailIdField.getText()),
+                        Float.parseFloat(timeTakenField.getText())));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Hiked Trail inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadHikedTrail(hikedTrailTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Hiked Trail.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(hikedTrailScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createIsAtPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Trail is at Location"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField trailIdField = new JTextField(10);
+        JTextField latitudeField = new JTextField(10);
+        JTextField longitudeField = new JTextField(15);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Trail ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(trailIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Latitude:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(latitudeField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Longitude"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(longitudeField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Trail Location");
+        JButton updateButton = new JButton("Update Trail Location");
+        JButton deleteButton = new JButton("Delete Trail Location");
+        JButton loadTableButton = new JButton("Load Trail Location");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] isAtColumns = { "Trail ID", "Latitude", "Longitude" };
+        isAtTableModel = new DefaultTableModel(isAtColumns, 0);
+        JTable isAtTable = new JTable(isAtTableModel);
+        JScrollPane isAtScrollPane = new JScrollPane(isAtTable);
+        isAtScrollPane.setBorder(new TitledBorder("Trail is at Location"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadIsAt(isAtTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertIsAt(new IsAt(
+                        Integer.parseInt(trailIdField.getText()),
+                        Float.parseFloat(latitudeField.getText()),
+                        Float.parseFloat(longitudeField.getText())));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Trail is at Location inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadIsAt(isAtTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Trail is at Location.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(isAtScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createLengthElevationTimePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Length Elevation Time"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField lengthField = new JTextField(10);
+        JTextField elevationField = new JTextField(10);
+        JTextField timeField = new JTextField(15);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Length:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(lengthField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Elevation:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(elevationField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Time:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(timeField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Length Elevation Time");
+        JButton updateButton = new JButton("Update Length Elevation Time");
+        JButton deleteButton = new JButton("Delete Length Elevation Time");
+        JButton loadTableButton = new JButton("Load Length Elevation Time");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] lengthElevationTimeColumns = { "Length", "Elevation", "Time" };
+        lengthElevationTimeTableModel = new DefaultTableModel(lengthElevationTimeColumns, 0);
+        JTable lengthElevationTimeTable = new JTable(lengthElevationTimeTableModel);
+        JScrollPane lengthElevationTimeScrollPane = new JScrollPane(lengthElevationTimeTable);
+        lengthElevationTimeScrollPane.setBorder(new TitledBorder("length Elevation Time"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadLengthElevationTime(lengthElevationTimeTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertLengthElevationTime(new LengthElevationTime(
+                        Integer.parseInt(lengthField.getText()),
+                        Integer.parseInt(elevationField.getText()),
+                        Integer.parseInt(timeField.getText())));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Length Elevation Time inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadLengthElevationTime(lengthElevationTimeTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Length Elevation Time.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(lengthElevationTimeScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createSleepsAtPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Camper Sleeps At Location"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField camperIdField = new JTextField(10);
+        JTextField latitudeField = new JTextField(10);
+        JTextField longitudeField = new JTextField(10);
+        JTextField checkInDateField = new JTextField(15); // Expecting yyyy-mm-dd
+        JTextField checkOutDateField = new JTextField(15); // Expecting yyyy-mm-dd
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Camper ID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(camperIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Latitude:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(latitudeField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Longitude:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(longitudeField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        formPanel.add(new JLabel("Check In Date (yyyy-mm-dd):"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(checkInDateField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        formPanel.add(new JLabel("Check Out Date (yyyy-mm-dd):"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(checkOutDateField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Camper Sleeps At");
+        JButton updateButton = new JButton("Update Camper Sleeps At");
+        JButton deleteButton = new JButton("Delete Camper Sleeps At");
+        JButton loadTableButton = new JButton("Load Camper Sleeps At");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] sleepsAtColumns = { "Camper ID", "Latitude ID", "Longitude", "Check In Date", "Check Out Date" };
+        sleepsAtTableModel = new DefaultTableModel(sleepsAtColumns, 0);
+        JTable sleepsAtTable = new JTable(sleepsAtTableModel);
+        JScrollPane sleepsAtScrollPane = new JScrollPane(sleepsAtTable);
+        sleepsAtScrollPane.setBorder(new TitledBorder("Camper Sleeps At"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadSleepsAt(sleepsAtTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                Date checkInDate = Date.valueOf(checkInDateField.getText());
+                Date checkOutDate = Date.valueOf(checkOutDateField.getText());
+
+                boolean inserted = insertOps.insertSleepsAt(new SleepsAt(
+                        Integer.parseInt(camperIdField.getText()),
+                        Float.parseFloat(latitudeField.getText()),
+                        Float.parseFloat(longitudeField.getText()),
+                        checkInDate,
+                        checkOutDate));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Camper Sleeps At inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadSleepsAt(sleepsAtTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Camper Sleeps At.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(sleepsAtScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createTakesPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Photographer Takes Photo"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField photographerIdField = new JTextField(10);
+        JTextField photoIdField = new JTextField(10);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("PhotographerID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(photographerIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("PhotoID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(photoIdField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Photographer Takes Photo");
+        JButton updateButton = new JButton("Update Photographer Takes Photo");
+        JButton deleteButton = new JButton("Delete Photographer Takes Photo");
+        JButton loadTableButton = new JButton("Load Photographer Takes Photo");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] takesColumns = { "PhotographerID", "PhotoID" };
+        takesTableModel = new DefaultTableModel(takesColumns, 0);
+        JTable takesTimeTable = new JTable(takesTableModel);
+        JScrollPane takesScrollPane = new JScrollPane(takesTimeTable);
+        takesScrollPane.setBorder(new TitledBorder("Photographer Takes Photo"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadTakes(takesTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertTakes(new Takes(
+                        Integer.parseInt(photographerIdField.getText()),
+                        Integer.parseInt(photoIdField.getText())));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Photographer Takes Photo inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadTakes(takesTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Photographer Takes Photo.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(takesScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createTempHumidityLocationPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("Temp Humidity Location"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField tempField = new JTextField(10);
+        JTextField humidityField = new JTextField(10);
+        JTextField latitudeField = new JTextField(15);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("Temp:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(tempField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("Humidity:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(humidityField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Latitude:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(latitudeField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add Temp Humidity Location");
+        JButton updateButton = new JButton("Update Temp Humidity Location");
+        JButton deleteButton = new JButton("Delete Temp Humidity Location");
+        JButton loadTableButton = new JButton("Load Temp Humidity Location");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] tempHumidityLocationColumns = { "Temp", "Humidity", "Latitude" };
+        tempHumidityLocationTableModel = new DefaultTableModel(tempHumidityLocationColumns, 0);
+        JTable tempHumidityLocationTable = new JTable(tempHumidityLocationTableModel);
+        JScrollPane tempHumidityLocationScrollPane = new JScrollPane(tempHumidityLocationTable);
+        tempHumidityLocationScrollPane.setBorder(new TitledBorder("Temp Humidity Location"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadTempHumidityLocation(tempHumidityLocationTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertTempHumidityLocation(new TempHumidityLocation(
+                        Float.parseFloat(tempField.getText()),
+                        Integer.parseInt(humidityField.getText()),
+                        Float.parseFloat(latitudeField.getText())));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "Temp Humidity Location inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadTempHumidityLocation(tempHumidityLocationTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert Temp Humidity Location.");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(tempHumidityLocationScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private Component createTrailUSPPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(new TitledBorder("TrailUSP"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+
+        JTextField trailIdField = new JTextField(10);
+        JTextField tagNameField = new JTextField(10);
+        JTextField descriptionField = new JTextField(30);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(new JLabel("TrailID:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(trailIdField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(new JLabel("TagName:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(tagNameField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(new JLabel("Description:"), gbc);
+        gbc.gridx = 1;
+        formPanel.add(descriptionField, gbc);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton addButton = new JButton("Add TrailUSP");
+        JButton updateButton = new JButton("Update TrailUSP");
+        JButton deleteButton = new JButton("Delete TrailUSP");
+        JButton loadTableButton = new JButton("Load TrailUSP");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(loadTableButton);
+        buttonPanel.add(clearButton);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(buttonPanel, gbc);
+
+        String[] trailUSPColumns = { "Temp", "Humidity", "Latitude" };
+        trailUSPTableModel = new DefaultTableModel(trailUSPColumns, 0);
+        JTable trailUSPTable = new JTable(trailUSPTableModel);
+        JScrollPane trailUSPScrollPane = new JScrollPane(trailUSPTable);
+        trailUSPScrollPane.setBorder(new TitledBorder("TrailUSP"));
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadTrailUSP(trailUSPTableModel);
+        });
+
+        addButton.addActionListener(e -> {
+            try {
+                InsertOps insertOps = new InsertOps(dbOperations.getConnection());
+                boolean inserted = insertOps.insertTrailUSP(new TrailUSP(
+                        descriptionField.getText(),
+                        tagNameField.getText(),
+                        Integer.parseInt(trailIdField.getText())));
+
+                if (inserted) {
+                    JOptionPane.showMessageDialog(this, "TrailUSP inserted successfully.");
+                    new LoadOps(dbOperations.getConnection()).loadTrailUSP(trailUSPTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to insert TrailUSP");
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        });
+
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(trailUSPScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    // public void handleInsertTrail() {
+    // }
 }
