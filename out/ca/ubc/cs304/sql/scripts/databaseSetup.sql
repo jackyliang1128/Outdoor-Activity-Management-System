@@ -95,25 +95,25 @@ CREATE TABLE Takes (
     FOREIGN KEY (PhotoID) REFERENCES Photo_Of(PhotoID)
 );
 
-INSERT INTO Takes VALUES (101, 1);
-INSERT INTO Takes VALUES (102, 2);
-INSERT INTO Takes VALUES (103, 3);
-INSERT INTO Takes VALUES (101, 4);
-INSERT INTO Takes VALUES (104, 5);
+INSERT INTO Takes VALUES (1, 1);
+INSERT INTO Takes VALUES (2, 2);
+INSERT INTO Takes VALUES (3, 3);
+INSERT INTO Takes VALUES (4, 4);
+INSERT INTO Takes VALUES (5, 5);
 
 CREATE TABLE LengthElevationTime (
     Length INT NOT NULL,
     Elevation INT NOT NULL,
-    EstimatedTime DATE NOT NULL,
+    EstimatedTime INT NOT NULL,
     PRIMARY KEY (Length, Elevation)
 );
 
-INSERT INTO LengthElevationTime VALUES (5, 200, TO_DATE('01:30:00', 'HH24:MI:SS'));
-INSERT INTO LengthElevationTime VALUES (10, 500, TO_DATE('03:00:00', 'HH24:MI:SS'));
-INSERT INTO LengthElevationTime VALUES (8, 300, TO_DATE('02:00:00', 'HH24:MI:SS'));
-INSERT INTO LengthElevationTime VALUES (12, 800, TO_DATE('04:30:00', 'HH24:MI:SS'));
-INSERT INTO LengthElevationTime VALUES (4, 100, TO_DATE('01:00:00', 'HH24:MI:SS'));
-INSERT INTO LengthElevationTime VALUES (7, 700, TO_DATE('01:30:00', 'HH24:MI:SS'));
+INSERT INTO LengthElevationTime VALUES (5, 200, 90);
+INSERT INTO LengthElevationTime VALUES (10, 500, 180);
+INSERT INTO LengthElevationTime VALUES (8, 300, 120);
+INSERT INTO LengthElevationTime VALUES (12, 800, 270);
+INSERT INTO LengthElevationTime VALUES (4, 100, 60);
+
 
 CREATE TABLE Trail (
     TrailID INT NOT NULL,
@@ -182,17 +182,17 @@ INSERT INTO Review VALUES (
 CREATE TABLE Hiked_Trail (
     CamperID INT NOT NULL,
     TrailID INT NOT NULL,
-    TimeTaken DATE NOT NULL,
+    TimeTaken FLOAT NOT NULL,
     PRIMARY KEY (CamperID, TrailID, TimeTaken),
     FOREIGN KEY (CamperID) REFERENCES Camper(CamperID),
     FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)
 );
 
-INSERT INTO Hiked_Trail VALUES (101, 1, TO_DATE('01:20:00', 'HH24:MI:SS'));
-INSERT INTO Hiked_Trail VALUES (102, 4, TO_DATE('04:45:00', 'HH24:MI:SS'));
-INSERT INTO Hiked_Trail VALUES (103, 3, TO_DATE('02:10:00', 'HH24:MI:SS'));
-INSERT INTO Hiked_Trail VALUES (104, 5, TO_DATE('01:00:00', 'HH24:MI:SS'));
-INSERT INTO Hiked_Trail VALUES (105, 2, TO_DATE('03:10:00', 'HH24:MI:SS'));
+INSERT INTO Hiked_Trail VALUES (101, 1, 80);
+INSERT INTO Hiked_Trail VALUES (102, 4, 285);
+INSERT INTO Hiked_Trail VALUES (103, 3, 130);
+INSERT INTO Hiked_Trail VALUES (104, 5, 60);
+INSERT INTO Hiked_Trail VALUES (105, 2, 190);
 
 CREATE TABLE Camera (
     CameraID INTEGER PRIMARY KEY,

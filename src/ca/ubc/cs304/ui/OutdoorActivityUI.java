@@ -81,24 +81,11 @@ public class OutdoorActivityUI extends JFrame {
         JMenuBar menuBar = new JMenuBar();
 
         JMenu fileMenu = new JMenu("File");
-        JMenuItem connectDB = new JMenuItem("Connect to Database");
-        JMenuItem disconnectDB = new JMenuItem("Disconnect");
         JMenuItem exitItem = new JMenuItem("Exit");
 
-        fileMenu.add(connectDB);
-        fileMenu.add(disconnectDB);
-        fileMenu.addSeparator();
         fileMenu.add(exitItem);
 
-        JMenu queryMenu = new JMenu("Queries");
-        JMenuItem complexQuery = new JMenuItem("Complex Queries");
-        JMenuItem reports = new JMenuItem("Generate Reports");
-
-        queryMenu.add(complexQuery);
-        queryMenu.add(reports);
-
         menuBar.add(fileMenu);
-        menuBar.add(queryMenu);
 
         setJMenuBar(menuBar);
 
@@ -423,6 +410,11 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadCamper(camperTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(camperScrollPane, BorderLayout.CENTER);
 
@@ -541,6 +533,11 @@ public class OutdoorActivityUI extends JFrame {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
+        });
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadReview(reviewTableModel);
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -670,6 +667,11 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadPhotoOf(photoTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(photoScrollPane, BorderLayout.CENTER);
 
@@ -736,7 +738,7 @@ public class OutdoorActivityUI extends JFrame {
         buttonPanel.add(clearButton);
 
         gbc.gridx = 0;
-        gbc.gridy = 3;
+        gbc.gridy = 5;
         gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
 
@@ -771,6 +773,11 @@ public class OutdoorActivityUI extends JFrame {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
+        });
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadWeatherInfo(weatherTableModel);
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -866,6 +873,11 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadLocation(locationTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(locationScrollPane, BorderLayout.CENTER);
 
@@ -958,6 +970,11 @@ public class OutdoorActivityUI extends JFrame {
             // System.out.println(dbOperations.getConnection() != null);
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadCamera(cameraTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(cameraScrollPane, BorderLayout.CENTER);
 
@@ -1042,6 +1059,11 @@ public class OutdoorActivityUI extends JFrame {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
+        });
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadHas(hasTableModel);
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1129,6 +1151,11 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadHikedTrail(hikedTrailTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(hikedTrailScrollPane, BorderLayout.CENTER);
 
@@ -1214,6 +1241,11 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadIsAt(isAtTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(isAtScrollPane, BorderLayout.CENTER);
 
@@ -1297,6 +1329,11 @@ public class OutdoorActivityUI extends JFrame {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
+        });
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadLengthElevationTime(lengthElevationTimeTableModel);
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
@@ -1480,6 +1517,7 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(takesScrollPane, BorderLayout.CENTER);
 
@@ -1565,6 +1603,11 @@ public class OutdoorActivityUI extends JFrame {
             }
         });
 
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadTempHumidityLocation(tempHumidityLocationTableModel);
+        });
+
         panel.add(formPanel, BorderLayout.NORTH);
         panel.add(tempHumidityLocationScrollPane, BorderLayout.CENTER);
 
@@ -1648,6 +1691,11 @@ public class OutdoorActivityUI extends JFrame {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
+        });
+
+        loadTableButton.addActionListener(e -> {
+            LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+            loadOps.loadTrailUSP(trailUSPTableModel);
         });
 
         panel.add(formPanel, BorderLayout.NORTH);
