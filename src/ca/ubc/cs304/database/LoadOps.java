@@ -105,7 +105,7 @@ public class LoadOps extends DatabaseConnectionHandler {
                 int trailID = rs.getInt("TrailID");
                 int score = rs.getInt("Score");
 
-                reviewTableModel.addRow(new Object[]{reviewID, trailID, camperID, title, body, timestamp, score});
+                reviewTableModel.addRow(new Object[]{reviewID, title, body, camperID, timestamp, trailID, score});
             }
 
         } catch (SQLException e) {
