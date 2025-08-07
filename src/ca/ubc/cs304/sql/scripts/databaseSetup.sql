@@ -73,7 +73,7 @@ CREATE TABLE IsAt (
     Latitude FLOAT,
     Longitude FLOAT,
     PRIMARY KEY (TrailID),
-    FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude)
+    FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude) ON DELETE CASCADE
 );
 
 -- Insert IsAt data
@@ -93,7 +93,7 @@ CREATE TABLE Weather_Info (
     Temp FLOAT,
     Humidity INT,
     TimeAt DATE,
-    FOREIGN KEY (Temp, Humidity) REFERENCES TempHumidity_Location(Temp, Humidity)
+    FOREIGN KEY (Temp, Humidity) REFERENCES TempHumidity_Location(Temp, Humidity) ON DELETE CASCADE
 );
 
 -- Insert Weather_Info data
@@ -116,7 +116,7 @@ CREATE TABLE Photo_Of (
     ISO INT,
     f_value FLOAT,
     UploadDate DATE,
-    FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude)
+    FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude) ON DELETE CASCADE
 );
 
 -- Insert Photo_Of data (multiple photos per location for aggregation)
@@ -176,8 +176,8 @@ CREATE TABLE Takes (
     PhotographerID INT,
     PhotoID INT NOT NULL,
     PRIMARY KEY (PhotographerID, PhotoID),
-    FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID),
-    FOREIGN KEY (PhotoID) REFERENCES Photo_Of(PhotoID)
+    FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID) ON DELETE CASCADE,
+    FOREIGN KEY (PhotoID) REFERENCES Photo_Of(PhotoID) ON DELETE CASCADE
 );
 
 -- Insert Takes data (multiple photos per photographer for aggregation)
@@ -221,7 +221,7 @@ CREATE TABLE Trail (
     Difficulty INT,
     PRIMARY KEY (TrailID),
     UNIQUE (Name),
-    FOREIGN KEY (Length, Elevation) REFERENCES LengthElevationTime(Length, Elevation)
+    FOREIGN KEY (Length, Elevation) REFERENCES LengthElevationTime(Length, Elevation) ON DELETE CASCADE
 );
 
 -- Insert Trail data (multiple trails per difficulty for aggregation)
@@ -240,7 +240,7 @@ CREATE TABLE Trail_USP (
     TagName VARCHAR2(20) NOT NULL,
     Description VARCHAR2(50) NOT NULL,
     PRIMARY KEY (TrailID, TagName),
-    FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)
+    FOREIGN KEY (TrailID) REFERENCES Trail(TrailID) ON DELETE CASCADE
 );
 
 -- Insert Trail_USP data
@@ -256,15 +256,15 @@ INSERT INTO Trail_USP VALUES (8, 'FamilyFriendly', 'Easy forest walk');
 -- Create Review table
 CREATE TABLE Review (
     ReviewID INT PRIMARY KEY,
-    Title VARCHAR2(20),
+    Title VARCHAR2(50),
     Body VARCHAR2(500),
     CamperID INT NOT NULL,
     Timestamp TIMESTAMP NOT NULL,
     TrailID INT NOT NULL,
     Score INT,
     UNIQUE (CamperID, TrailID, Timestamp),
-    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID),
-    FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)
+    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID) ON DELETE CASCADE,
+    FOREIGN KEY (TrailID) REFERENCES Trail(TrailID) ON DELETE CASCADE
 );
 
 -- Insert Review data (multiple reviews per trail for aggregation with HAVING)
@@ -288,8 +288,8 @@ CREATE TABLE Hiked_Trail (
     TrailID INT NOT NULL,
     TimeTaken FLOAT NOT NULL,
     PRIMARY KEY (CamperID, TrailID, TimeTaken),
-    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID),
-    FOREIGN KEY (TrailID) REFERENCES Trail(TrailID)
+    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID) ON DELETE CASCADE,
+    FOREIGN KEY (TrailID) REFERENCES Trail(TrailID) ON DELETE CASCADE
 );
 
 -- Insert Hiked_Trail data (multiple entries for division queries)
@@ -341,8 +341,8 @@ CREATE TABLE Has (
     CameraID INTEGER,
     PurchaseDate DATE NOT NULL,
     PRIMARY KEY (PhotographerID, CameraID),
-    FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID),
-    FOREIGN KEY (CameraID) REFERENCES Camera(CameraID)
+    FOREIGN KEY (PhotographerID) REFERENCES Photographer(PhotographerID) ON DELETE CASCADE,
+    FOREIGN KEY (CameraID) REFERENCES Camera(CameraID) ON DELETE CASCADE
 );
 
 -- Insert Has data
@@ -361,8 +361,8 @@ CREATE TABLE SleepsAt (
     CheckInDate DATE,
     CheckOutDate DATE,
     PRIMARY KEY (CamperID, Latitude, Longitude, CheckInDate),
-    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID),
-    FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude),
+    FOREIGN KEY (CamperID) REFERENCES Camper(CamperID) ON DELETE CASCADE,
+    FOREIGN KEY (Latitude, Longitude) REFERENCES Location(Latitude, Longitude) ON DELETE CASCADE,
     CHECK (CheckOutDate >= CheckInDate)
 );
 

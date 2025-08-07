@@ -114,7 +114,7 @@ public class LoadOps extends DatabaseConnectionHandler {
     }
 
     public void loadPhotoOf(DefaultTableModel photoTableModel) {
-        String query = "SELECT Latitude, Longitude, PhotoID, ResX, ResY, ISO, FValue, UploadDate FROM Photo_Of";
+        String query = "SELECT PhotoID, Latitude, Longitude, ResX, ResY, ISO, F_Value, UploadDate FROM Photo_Of";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query);
             ResultSet rs = ps.executeQuery()) {
@@ -122,13 +122,13 @@ public class LoadOps extends DatabaseConnectionHandler {
             photoTableModel.setRowCount(0);
 
             while (rs.next()) {
+                int photoID = rs.getInt("PhotoID");
                 float latitude = rs.getFloat("Latitude");
                 float longitude = rs.getFloat("Longitude");
-                int photoID = rs.getInt("PhotoID");
                 int resX = rs.getInt("ResX");
                 int resY = rs.getInt("ResY");
                 int iso = rs.getInt("ISO");
-                float fValue = rs.getFloat("FValue");
+                float fValue = rs.getFloat("F_Value");
                 Date dateTaken = rs.getDate("UploadDate");
 
 
@@ -141,7 +141,7 @@ public class LoadOps extends DatabaseConnectionHandler {
     }
 
     public void loadWeatherInfo(DefaultTableModel weatherTableModel) {
-        String query = "SELECT WeatherID, Longitude, Temp, Humidity, Time_Stamp FROM Weather_Info";
+        String query = "SELECT WeatherID, Longitude, Temp, Humidity, TimeAt FROM Weather_Info";
 
         try (PreparedStatement ps = getConnection().prepareStatement(query);
             ResultSet rs = ps.executeQuery()) {
@@ -153,7 +153,7 @@ public class LoadOps extends DatabaseConnectionHandler {
                 float longitude = rs.getFloat("Longitude");
                 float temp = rs.getFloat("Temp");
                 int humidity = rs.getInt("Humidity");
-                Date time = rs.getDate("Time");
+                Date time = rs.getDate("TimeAt");
 
                 weatherTableModel.addRow(new Object[]{weatherID, longitude, temp, humidity, time});
             }
@@ -364,7 +364,7 @@ public class LoadOps extends DatabaseConnectionHandler {
 
             while (rs.next()) {
                 int trailID = rs.getInt("TrailID");
-                int tagName = rs.getInt("TagName");
+                String tagName = rs.getString("TagName");
                 String desc = rs.getString("Description");
 
                 trailUSPTableModel.addRow(new Object[]{trailID, tagName, desc});
