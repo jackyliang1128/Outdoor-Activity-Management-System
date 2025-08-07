@@ -775,7 +775,7 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
 
-        String[] photoColumns = { "Photo ID", "Latitude", "Longitude", "ResX", "ResY", "ISO", "F-Value", "Upload Date" };
+        String[] photoColumns = { "Longitude", "Latitude", "PhotoID", "ResX", "ResY", "ISO", "F-Value", "Upload Date" };
         photoTableModel = new DefaultTableModel(photoColumns, 0);
         JTable photoTable = new JTable(photoTableModel);
         JScrollPane photoScrollPane = new JScrollPane(photoTable);
