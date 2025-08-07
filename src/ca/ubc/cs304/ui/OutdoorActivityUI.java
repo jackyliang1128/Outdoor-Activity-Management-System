@@ -1000,7 +1000,7 @@ public class OutdoorActivityUI extends JFrame {
         gbc.gridwidth = 2;
         formPanel.add(buttonPanel, gbc);
 
-        String[] locationColumns = { "Name", "Latitude", "Longitude" };
+        String[] locationColumns = { "Longitude", "Latitude", "Name" };
         locationTableModel = new DefaultTableModel(locationColumns, 0);
         JTable locationTable = new JTable(locationTableModel);
         JScrollPane locationScrollPane = new JScrollPane(locationTable);
