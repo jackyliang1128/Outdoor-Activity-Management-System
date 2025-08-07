@@ -72,6 +72,8 @@ public class OutdoorActivityUI extends JFrame {
         tabbedPane.addTab("TempHumidityLocation", createTempHumidityLocationPanel());
         tabbedPane.addTab("TrailUSP", createTrailUSPPanel());
 
+        tabbedPane.addTab("SQL Developer", createSQLDeveloperPanel());
+
         add(tabbedPane, BorderLayout.CENTER);
 
         createMenuBar();
@@ -79,6 +81,59 @@ public class OutdoorActivityUI extends JFrame {
         setSize(1400, 900);
         setLocationRelativeTo(null);
     }
+
+    private JPanel createSQLDeveloperPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+
+        JPanel sqlInputPanel = new JPanel(new BorderLayout());
+        sqlInputPanel.setBorder(new TitledBorder("SQL Command Input"));
+
+        JTextArea sqlTextArea = new JTextArea(10, 80);
+        sqlTextArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        sqlTextArea.setLineWrap(true);
+        sqlTextArea.setWrapStyleWord(false);
+        sqlTextArea.setText("-- Enter your SQL commands here\n");
+
+        JScrollPane sqlScrollPane = new JScrollPane(sqlTextArea);
+        sqlScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        sqlScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+
+        sqlInputPanel.add(sqlScrollPane, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton submitButton = new JButton("Submit SQL");
+        submitButton.setBackground(new Color(0, 150, 0));
+        submitButton.setForeground(Color.WHITE);
+        submitButton.setFont(submitButton.getFont().deriveFont(Font.BOLD));
+        buttonPanel.add(submitButton);
+        sqlInputPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        // Output area
+        JTextArea outputArea = new JTextArea(12, 80);
+        outputArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        outputArea.setEditable(false);
+        JScrollPane outputScrollPane = new JScrollPane(outputArea);
+        outputScrollPane.setBorder(new TitledBorder("SQL Output"));
+
+        // Add action listener
+        submitButton.addActionListener(e -> {
+            String sql = sqlTextArea.getText().trim();
+            if (!sql.isEmpty()) {
+                DevOps devOps = new DevOps(dbOperations.getConnection());
+                String result = devOps.sqlQuery(sql);
+                outputArea.setText(result);
+            } else {
+                JOptionPane.showMessageDialog(this, "Please enter an SQL command.", "Warning", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+
+        panel.add(sqlInputPanel, BorderLayout.NORTH);
+        panel.add(outputScrollPane, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+
 
     private void createMenuBar() {
         JMenuBar menuBar = new JMenuBar();
@@ -95,19 +150,18 @@ public class OutdoorActivityUI extends JFrame {
         projectionMenu.add(openProjectionItem);
         menuBar.add(projectionMenu);
 
-        JMenu aggregationMenu = new JMenu("Aggregation");
-        JMenuItem openAggregationItem = new JMenuItem("Open Aggregation Panel");
-        aggregationMenu.add(openAggregationItem);
-        menuBar.add(aggregationMenu);
-
+        JMenu developerMenu = new JMenu("Developer");
+        JMenuItem sqlConsoleItem = new JMenuItem("Open SQL Console");
+        developerMenu.add(sqlConsoleItem);
+        menuBar.add(developerMenu);
 
         setJMenuBar(menuBar);
 
         exitItem.addActionListener(e -> System.exit(0));
-
         openProjectionItem.addActionListener(e -> openProjectionDialog());
-        openAggregationItem.addActionListener(e -> openAggregationDialog());
+        sqlConsoleItem.addActionListener(e -> tabbedPane.setSelectedIndex(tabbedPane.getTabCount() - 1)); // Select SQL Developer tab
     }
+
 
     private JPanel createTrailPanel() {
         JPanel panel = new JPanel(new BorderLayout());
