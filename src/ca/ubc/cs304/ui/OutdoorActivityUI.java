@@ -145,21 +145,36 @@ public class OutdoorActivityUI extends JFrame {
 
         menuBar.add(fileMenu);
 
-        JMenu projectionMenu = new JMenu("Projection");
-        JMenuItem openProjectionItem = new JMenuItem("Open Projection Panel");
-        projectionMenu.add(openProjectionItem);
-        menuBar.add(projectionMenu);
-
         JMenu developerMenu = new JMenu("Developer");
         JMenuItem sqlConsoleItem = new JMenuItem("Open SQL Console");
         developerMenu.add(sqlConsoleItem);
         menuBar.add(developerMenu);
 
+        JMenu projectionMenu = new JMenu("Filter");
+        JMenuItem openProjectionItem = new JMenuItem("Open Filter Panel");
+        projectionMenu.add(openProjectionItem);
+        menuBar.add(projectionMenu);
+
+        JMenu aggregationMenu = new JMenu("Aggregation");
+        JMenuItem openAggregationItem = new JMenuItem("Open Aggregation Panel");
+        aggregationMenu.add(openAggregationItem);
+        menuBar.add(aggregationMenu);
+
+        JMenu divisionMenu = new JMenu("Division");
+        JMenuItem openDivisionItem = new JMenuItem("Open Division Panel");
+        divisionMenu.add(openDivisionItem);
+        menuBar.add(divisionMenu);
+
         setJMenuBar(menuBar);
 
         exitItem.addActionListener(e -> System.exit(0));
         openProjectionItem.addActionListener(e -> openProjectionDialog());
+        openAggregationItem.addActionListener(e -> openAggregationDialog());
+        openDivisionItem.addActionListener(e -> openDivisionDialog());
+
+
         sqlConsoleItem.addActionListener(e -> tabbedPane.setSelectedIndex(tabbedPane.getTabCount() - 1)); // Select SQL Developer tab
+
     }
 
 
@@ -1914,7 +1929,7 @@ public class OutdoorActivityUI extends JFrame {
     }
 
     private void openProjectionDialog() {
-        JDialog dialog = new JDialog(this, "Projection", true);
+        JDialog dialog = new JDialog(this, "Filter", true);
         dialog.setSize(600, 500);
         dialog.setLayout(new BorderLayout());
 
@@ -1936,10 +1951,10 @@ public class OutdoorActivityUI extends JFrame {
         dialog.add(columnScroll, BorderLayout.CENTER);
 
         // Bottom: Project button + result table
-        JButton projectButton = new JButton("Project");
+        JButton projectButton = new JButton("Filter");
         JTable resultTable = new JTable(new DefaultTableModel());
         JScrollPane resultScroll = new JScrollPane(resultTable);
-        resultScroll.setBorder(new TitledBorder("Projection Result"));
+        resultScroll.setBorder(new TitledBorder("Filter Result"));
 
         JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.add(projectButton, BorderLayout.NORTH);
@@ -2064,6 +2079,55 @@ public class OutdoorActivityUI extends JFrame {
         }
         table.setModel(model);
     }
+
+    private void openDivisionDialog() {
+        JDialog dialog = new JDialog(this, "Division Panel", true);
+        dialog.setSize(700, 500);
+        dialog.setLayout(new BorderLayout());
+
+        DivisionOps divisionOps = new DivisionOps(dbOperations.getConnection());
+
+        // Button Panel
+        JPanel buttonPanel = new JPanel();
+        JButton campersAllTrailsButton = new JButton("Campers Who Hiked All Trails");
+        JButton photographersAllLocationsButton = new JButton("Photographers Who Shot All Locations");
+        JButton campersSleptAllLocationsButton = new JButton("Campers Who Slept At All Locations");
+
+        buttonPanel.add(campersAllTrailsButton);
+        buttonPanel.add(photographersAllLocationsButton);
+        buttonPanel.add(campersSleptAllLocationsButton);
+
+        dialog.add(buttonPanel, BorderLayout.NORTH);
+
+        // Result Table Panel
+        JTable resultTable = new JTable(new DefaultTableModel());
+        JScrollPane resultScroll = new JScrollPane(resultTable);
+        resultScroll.setBorder(new TitledBorder("Division Result"));
+        dialog.add(resultScroll, BorderLayout.CENTER);
+
+        // Button Actions
+        campersAllTrailsButton.addActionListener(e -> {
+            List<String[]> data = divisionOps.getCampersWhoHikedAllTrails();
+            String[] headers = {"Camper Name", "Camper ID"};
+            displayAggregationResults(resultTable, data, headers);
+        });
+
+        photographersAllLocationsButton.addActionListener(e -> {
+            List<String[]> data = divisionOps.getPhotographersWhoShotAllLocations();
+            String[] headers = {"Photographer Name", "Photographer ID"};
+            displayAggregationResults(resultTable, data, headers);
+        });
+
+        campersSleptAllLocationsButton.addActionListener(e -> {
+            List<String[]> data = divisionOps.getCampersWhoSleptAtAllLocations();
+            String[] headers = {"Camper Name", "Camper ID"};
+            displayAggregationResults(resultTable, data, headers);
+        });
+
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
 
 
 
