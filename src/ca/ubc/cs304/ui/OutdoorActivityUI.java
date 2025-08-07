@@ -170,6 +170,11 @@ public class OutdoorActivityUI extends JFrame {
         divisionMenu.add(openDivisionItem);
         menuBar.add(divisionMenu);
 
+        JMenu selectionMenu = new JMenu("Selection");
+        JMenuItem openSelectionItem = new JMenuItem("Open Selection Panel");
+        selectionMenu.add(openSelectionItem);
+        menuBar.add(selectionMenu);
+
         setJMenuBar(menuBar);
 
         exitItem.addActionListener(e -> System.exit(0));
@@ -178,6 +183,7 @@ public class OutdoorActivityUI extends JFrame {
         openProjectionItem.addActionListener(e -> openProjectionDialog());
         openAggregationItem.addActionListener(e -> openAggregationDialog());
         openDivisionItem.addActionListener(e -> openDivisionDialog());
+        openSelectionItem.addActionListener(e -> openSelectionDialog());
 
 
         sqlConsoleItem.addActionListener(e -> tabbedPane.setSelectedIndex(tabbedPane.getTabCount() - 1)); // Select SQL Developer tab
@@ -2327,5 +2333,330 @@ public class OutdoorActivityUI extends JFrame {
         frame.setVisible(true);
 
     }
+
+    private void openSelectionDialog() {
+        JDialog dialog = new JDialog(this, "Selection Panel", true);
+        dialog.setSize(800, 600);
+        dialog.setLayout(new BorderLayout());
+    
+        SelectionOps selectionOps = new SelectionOps(dbOperations.getConnection());
+    
+        // Create tabbed pane for different entity types
+        JTabbedPane selectionTabs = new JTabbedPane();
+        
+        // Trail Selection Tab
+        JPanel trailPanel = createTrailSelectionPanel(selectionOps);
+        selectionTabs.addTab("Trail Selection", trailPanel);
+        
+        // Camper Selection Tab
+        JPanel camperPanel = createCamperSelectionPanel(selectionOps);
+        selectionTabs.addTab("Camper Selection", camperPanel);
+        
+        // Photo Selection Tab
+        JPanel photoPanel = createPhotoSelectionPanel(selectionOps);
+        selectionTabs.addTab("Photo Selection", photoPanel);
+        
+        dialog.add(selectionTabs, BorderLayout.CENTER);
+        
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+    
+    private JPanel createTrailSelectionPanel(SelectionOps selectionOps) {
+        JPanel panel = new JPanel(new BorderLayout());
+        
+        // Filter input panel
+        JPanel filterPanel = new JPanel(new GridBagLayout());
+        filterPanel.setBorder(new TitledBorder("Trail Filters"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        
+        // Filter fields
+        JTextField difficultyField = new JTextField(10);
+        JTextField minLengthField = new JTextField(10);
+        JTextField maxLengthField = new JTextField(10);
+        JTextField minElevationField = new JTextField(10);
+        JTextField maxElevationField = new JTextField(10);
+        
+        // Logic selection
+        JRadioButton andButton = new JRadioButton("AND", true);
+        JRadioButton orButton = new JRadioButton("OR");
+        ButtonGroup logicGroup = new ButtonGroup();
+        logicGroup.add(andButton);
+        logicGroup.add(orButton);
+        
+        // Layout filter fields
+        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+        filterPanel.add(new JLabel("Difficulty:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(difficultyField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 1;
+        filterPanel.add(new JLabel("Min Length:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minLengthField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 2;
+        filterPanel.add(new JLabel("Max Length:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(maxLengthField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 3;
+        filterPanel.add(new JLabel("Min Elevation:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minElevationField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 4;
+        filterPanel.add(new JLabel("Max Elevation:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(maxElevationField, gbc);
+        
+        // Logic selection panel
+        JPanel logicPanel = new JPanel(new FlowLayout());
+        logicPanel.add(new JLabel("Logic:"));
+        logicPanel.add(andButton);
+        logicPanel.add(orButton);
+        
+        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2;
+        filterPanel.add(logicPanel, gbc);
+        
+        // Search button
+        JButton searchButton = new JButton("Search Trails");
+        gbc.gridx = 0; gbc.gridy = 6; gbc.gridwidth = 2;
+        filterPanel.add(searchButton, gbc);
+        
+        panel.add(filterPanel, BorderLayout.NORTH);
+        
+        // Result table
+        JTable resultTable = new JTable(new DefaultTableModel());
+        JScrollPane resultScroll = new JScrollPane(resultTable);
+        resultScroll.setBorder(new TitledBorder("Search Results"));
+        panel.add(resultScroll, BorderLayout.CENTER);
+        
+        // Search button action
+        searchButton.addActionListener(e -> {
+            try {
+                Integer difficulty = difficultyField.getText().trim().isEmpty() ? null : Integer.parseInt(difficultyField.getText());
+                Integer minLength = minLengthField.getText().trim().isEmpty() ? null : Integer.parseInt(minLengthField.getText());
+                Integer maxLength = maxLengthField.getText().trim().isEmpty() ? null : Integer.parseInt(maxLengthField.getText());
+                Integer minElevation = minElevationField.getText().trim().isEmpty() ? null : Integer.parseInt(minElevationField.getText());
+                Integer maxElevation = maxElevationField.getText().trim().isEmpty() ? null : Integer.parseInt(maxElevationField.getText());
+                boolean useAndLogic = andButton.isSelected();
+                
+                List<String[]> data = selectionOps.selectTrailsWithConditions(
+                    difficulty, minLength, maxLength, minElevation, maxElevation, useAndLogic);
+                
+                String[] headers = {"Trail ID", "Name", "Length", "Elevation", "Difficulty"};
+                DefaultTableModel model = new DefaultTableModel(headers, 0);
+                for (String[] row : data) {
+                    model.addRow(row);
+                }
+                resultTable.setModel(model);
+                
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(panel, "Please enter valid numbers for numeric fields.");
+            }
+        });
+        
+        return panel;
+    }
+    
+    private JPanel createCamperSelectionPanel(SelectionOps selectionOps) {
+        JPanel panel = new JPanel(new BorderLayout());
+        
+        // Filter input panel
+        JPanel filterPanel = new JPanel(new GridBagLayout());
+        filterPanel.setBorder(new TitledBorder("Camper Filters"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        
+        // Filter fields
+        JTextField tentTypeField = new JTextField(15);
+        JTextField minDistanceField = new JTextField(10);
+        JTextField maxDistanceField = new JTextField(10);
+        JTextField minTrailsHikedField = new JTextField(10);
+        
+        // Logic selection
+        JRadioButton andButton = new JRadioButton("AND", true);
+        JRadioButton orButton = new JRadioButton("OR");
+        ButtonGroup logicGroup = new ButtonGroup();
+        logicGroup.add(andButton);
+        logicGroup.add(orButton);
+        
+        // Layout filter fields
+        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+        filterPanel.add(new JLabel("Tent Type:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(tentTypeField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 1;
+        filterPanel.add(new JLabel("Min Distance Hiked:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minDistanceField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 2;
+        filterPanel.add(new JLabel("Max Distance Hiked:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(maxDistanceField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 3;
+        filterPanel.add(new JLabel("Min Trails Hiked:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minTrailsHikedField, gbc);
+        
+        // Logic selection panel
+        JPanel logicPanel = new JPanel(new FlowLayout());
+        logicPanel.add(new JLabel("Logic:"));
+        logicPanel.add(andButton);
+        logicPanel.add(orButton);
+        
+        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
+        filterPanel.add(logicPanel, gbc);
+        
+        // Search button
+        JButton searchButton = new JButton("Search Campers");
+        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2;
+        filterPanel.add(searchButton, gbc);
+        
+        panel.add(filterPanel, BorderLayout.NORTH);
+        
+        // Result table
+        JTable resultTable = new JTable(new DefaultTableModel());
+        JScrollPane resultScroll = new JScrollPane(resultTable);
+        resultScroll.setBorder(new TitledBorder("Search Results"));
+        panel.add(resultScroll, BorderLayout.CENTER);
+        
+        // Search button action
+        searchButton.addActionListener(e -> {
+            try {
+                String tentType = tentTypeField.getText().trim().isEmpty() ? null : tentTypeField.getText();
+                Float minDistance = minDistanceField.getText().trim().isEmpty() ? null : Float.parseFloat(minDistanceField.getText());
+                Float maxDistance = maxDistanceField.getText().trim().isEmpty() ? null : Float.parseFloat(maxDistanceField.getText());
+                Integer minTrailsHiked = minTrailsHikedField.getText().trim().isEmpty() ? null : Integer.parseInt(minTrailsHikedField.getText());
+                boolean useAndLogic = andButton.isSelected();
+                
+                List<String[]> data = selectionOps.selectCampersWithConditions(
+                    tentType, minDistance, maxDistance, minTrailsHiked, useAndLogic);
+                
+                String[] headers = {"Camper ID", "Name", "Tent Type", "Trails Hiked", "Distance Hiked", "Phone Number"};
+                DefaultTableModel model = new DefaultTableModel(headers, 0);
+                for (String[] row : data) {
+                    model.addRow(row);
+                }
+                resultTable.setModel(model);
+                
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(panel, "Please enter valid numbers for numeric fields.");
+            }
+        });
+        
+        return panel;
+    }
+    
+    private JPanel createPhotoSelectionPanel(SelectionOps selectionOps) {
+        JPanel panel = new JPanel(new BorderLayout());
+        
+        // Filter input panel
+        JPanel filterPanel = new JPanel(new GridBagLayout());
+        filterPanel.setBorder(new TitledBorder("Photo Filters"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        
+        // Filter fields
+        JTextField minIsoField = new JTextField(10);
+        JTextField maxIsoField = new JTextField(10);
+        JTextField minResXField = new JTextField(10);
+        JTextField maxResXField = new JTextField(10);
+        JTextField minFValueField = new JTextField(10);
+        JTextField maxFValueField = new JTextField(10);
+        
+        // Logic selection
+        JRadioButton andButton = new JRadioButton("AND", true);
+        JRadioButton orButton = new JRadioButton("OR");
+        ButtonGroup logicGroup = new ButtonGroup();
+        logicGroup.add(andButton);
+        logicGroup.add(orButton);
+        
+        // Layout filter fields
+        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
+        filterPanel.add(new JLabel("Min ISO:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minIsoField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 1;
+        filterPanel.add(new JLabel("Max ISO:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(maxIsoField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 2;
+        filterPanel.add(new JLabel("Min Resolution X:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minResXField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 3;
+        filterPanel.add(new JLabel("Max Resolution X:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(maxResXField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 4;
+        filterPanel.add(new JLabel("Min F-Value:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(minFValueField, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 5;
+        filterPanel.add(new JLabel("Max F-Value:"), gbc);
+        gbc.gridx = 1;
+        filterPanel.add(maxFValueField, gbc);
+        
+        // Logic selection panel
+        JPanel logicPanel = new JPanel(new FlowLayout());
+        logicPanel.add(new JLabel("Logic:"));
+        logicPanel.add(andButton);
+        logicPanel.add(orButton);
+        
+        gbc.gridx = 0; gbc.gridy = 6; gbc.gridwidth = 2;
+        filterPanel.add(logicPanel, gbc);
+        
+        // Search button
+        JButton searchButton = new JButton("Search Photos");
+        gbc.gridx = 0; gbc.gridy = 7; gbc.gridwidth = 2;
+        filterPanel.add(searchButton, gbc);
+        
+        panel.add(filterPanel, BorderLayout.NORTH);
+        
+        // Result table
+        JTable resultTable = new JTable(new DefaultTableModel());
+        JScrollPane resultScroll = new JScrollPane(resultTable);
+        resultScroll.setBorder(new TitledBorder("Search Results"));
+        panel.add(resultScroll, BorderLayout.CENTER);
+        
+        // Search button action
+        searchButton.addActionListener(e -> {
+            try {
+                Integer minIso = minIsoField.getText().trim().isEmpty() ? null : Integer.parseInt(minIsoField.getText());
+                Integer maxIso = maxIsoField.getText().trim().isEmpty() ? null : Integer.parseInt(maxIsoField.getText());
+                Integer minResX = minResXField.getText().trim().isEmpty() ? null : Integer.parseInt(minResXField.getText());
+                Integer maxResX = maxResXField.getText().trim().isEmpty() ? null : Integer.parseInt(maxResXField.getText());
+                Float minFValue = minFValueField.getText().trim().isEmpty() ? null : Float.parseFloat(minFValueField.getText());
+                Float maxFValue = maxFValueField.getText().trim().isEmpty() ? null : Float.parseFloat(maxFValueField.getText());
+                boolean useAndLogic = andButton.isSelected();
+                
+                List<String[]> data = selectionOps.selectPhotosWithConditions(
+                    minIso, maxIso, minResX, maxResX, minFValue, maxFValue, useAndLogic);
+                
+                String[] headers = {"Photo ID", "Latitude", "Longitude", "ResX", "ResY", "ISO", "F-Value", "Upload Date"};
+                DefaultTableModel model = new DefaultTableModel(headers, 0);
+                for (String[] row : data) {
+                    model.addRow(row);
+                }
+                resultTable.setModel(model);
+                
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(panel, "Please enter valid numbers for numeric fields.");
+            }
+        });
+        
+        return panel;
+    } 
 
 }
