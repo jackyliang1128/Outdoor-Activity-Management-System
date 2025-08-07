@@ -5,12 +5,15 @@ import ca.ubc.cs304.database.DatabaseConnectionHandler;
 import ca.ubc.cs304.database.DeleteOps;
 import ca.ubc.cs304.database.InsertOps;
 import ca.ubc.cs304.database.LoadOps;
+import ca.ubc.cs304.database.UpdateOps;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.sql.Connection;
 import java.sql.Date;
+import java.sql.SQLException;
 import java.sql.Time;
 import java.sql.Timestamp;
 
@@ -170,6 +173,10 @@ public class OutdoorActivityUI extends JFrame {
         loadTableButton.addActionListener(e -> {
             LoadOps loadOps = new LoadOps(dbOperations.getConnection());
             loadOps.loadTrails(trailTableModel);
+        });
+
+        updateButton.addActionListener(e -> {
+            showTrailUpdateDialog(dbOperations.getConnection());
         });
 
         addButton.addActionListener(e -> {
@@ -543,6 +550,10 @@ public class OutdoorActivityUI extends JFrame {
         loadTableButton.addActionListener(e -> {
             LoadOps loadOps = new LoadOps(dbOperations.getConnection());
             loadOps.loadReview(reviewTableModel);
+        });
+
+        updateButton.addActionListener(e -> {
+            showReviewUpdateDialog(dbOperations.getConnection());
         });
 
         addButton.addActionListener(e -> {
@@ -1835,6 +1846,134 @@ public class OutdoorActivityUI extends JFrame {
         panel.add(trailUSPScrollPane, BorderLayout.CENTER);
 
         return panel;
+    }
+
+    // public void handleInsertTrail() {
+    // }
+
+    public void showTrailUpdateDialog(Connection conn) {
+        JFrame frame = new JFrame("Update Trail");
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setSize(400, 300);
+        frame.setLayout(new GridLayout(0, 2));
+
+        // Primary key
+        JTextField trailIDField = new JTextField();
+
+        // Updatable fields
+        JTextField nameField = new JTextField();
+        JTextField lengthField = new JTextField();
+        JTextField elevationField = new JTextField();
+        JTextField difficultyField = new JTextField();
+
+        // Add fields to the UI
+        frame.add(new JLabel("TrailID (PK):"));
+        frame.add(trailIDField);
+
+        frame.add(new JLabel("Name:"));
+        frame.add(nameField);
+
+        frame.add(new JLabel("Length:"));
+        frame.add(lengthField);
+
+        frame.add(new JLabel("Elevation:"));
+        frame.add(elevationField);
+
+        frame.add(new JLabel("Difficulty:"));
+        frame.add(difficultyField);
+
+        JButton submit = new JButton("Update");
+        frame.add(submit);
+
+        submit.addActionListener(e -> {
+            UpdateOps updateOps = new UpdateOps(dbOperations.getConnection());
+
+            boolean updated;
+            try {
+                updated = updateOps.updateTrail(Integer.parseInt(trailIDField.getText()),
+                        nameField.getText(),
+                        lengthField.getText().isEmpty() ? null : Integer.parseInt(lengthField.getText()),
+                        elevationField.getText().isEmpty() ? null : Integer.parseInt(elevationField.getText()),
+                        difficultyField.getText().isEmpty() ? null : Integer.parseInt(difficultyField.getText()));
+                if (updated) {
+                JOptionPane.showMessageDialog(this, "Trail updated successfully.");
+                LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                loadOps.loadTrails(trailTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to update trail.");
+            }
+            } catch (SQLException e1) {}
+            // System.out.println(dbOperations.getConnection() != null);
+        });
+        frame.setVisible(true);
+    }
+
+    public void showReviewUpdateDialog(Connection conn) {
+        JFrame frame = new JFrame("Update Review");
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setSize(400, 300);
+        frame.setLayout(new GridLayout(0, 2));
+
+        // Primary key
+        JTextField reviewIDField = new JTextField();
+
+        // Updatable fields
+        JTextField titleField = new JTextField();
+        JTextField bodyField = new JTextField();
+        JTextField camperIDField = new JTextField();
+        JTextField timestampField = new JTextField();
+        JTextField trailIDField = new JTextField();
+        JTextField scoreField = new JTextField();
+
+
+
+        JButton submit = new JButton("Update");
+        frame.add(new JLabel("ReviewID (PK):"));
+        frame.add(reviewIDField);
+
+        frame.add(new JLabel("Title:"));
+        frame.add(titleField);
+
+        frame.add(new JLabel("Body:"));
+        frame.add(bodyField);
+
+        frame.add(new JLabel("CamperID:"));
+        frame.add(camperIDField);
+
+        frame.add(new JLabel("Timestamp (yyyy-mm-dd hh:mm:ss):"));
+        frame.add(timestampField);
+
+        frame.add(new JLabel("TrailID:"));
+        frame.add(trailIDField);
+
+        frame.add(new JLabel("Score:"));
+        frame.add(scoreField);
+        frame.add(submit);
+
+        submit.addActionListener(e -> {
+            UpdateOps updateOps = new UpdateOps(dbOperations.getConnection());
+            boolean updated;
+            try {
+                updated = updateOps.updateReview(
+                    reviewIDField.getText().isEmpty() ? null : Integer.parseInt(reviewIDField.getText()),
+                    titleField.getText().isEmpty() ? null : titleField.getText(),
+                    bodyField.getText().isEmpty() ? null : bodyField.getText(),
+                    camperIDField.getText().isEmpty() ? null : Integer.valueOf(camperIDField.getText()),
+                    timestampField.getText().isEmpty() ? null : Timestamp.valueOf(timestampField.getText()),
+                    trailIDField.getText().isEmpty() ? null : Integer.valueOf(trailIDField.getText()),
+                    scoreField.getText().isEmpty() ? null : Integer.valueOf(scoreField.getText()));
+                if (updated) {
+                    JOptionPane.showMessageDialog(this, "Review updated successfully.");
+                    LoadOps loadOps = new LoadOps(dbOperations.getConnection());
+                    loadOps.loadReview(reviewTableModel);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to update review.");
+                }
+            } catch (SQLException e1) {}
+            // System.out.println(dbOperations.getConnection() != null);
+        });
+        frame.setVisible(true);
+
     }
 
     // public void handleInsertTrail() {
