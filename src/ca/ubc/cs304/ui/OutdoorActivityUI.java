@@ -150,6 +150,11 @@ public class OutdoorActivityUI extends JFrame {
         developerMenu.add(sqlConsoleItem);
         menuBar.add(developerMenu);
 
+        JMenu joinMenu = new JMenu("Join");
+        JMenuItem openJoinItem = new JMenuItem("Open Join Panel");
+        joinMenu.add(openJoinItem);
+        menuBar.add(joinMenu);
+
         JMenu projectionMenu = new JMenu("Filter");
         JMenuItem openProjectionItem = new JMenuItem("Open Filter Panel");
         projectionMenu.add(openProjectionItem);
@@ -168,6 +173,8 @@ public class OutdoorActivityUI extends JFrame {
         setJMenuBar(menuBar);
 
         exitItem.addActionListener(e -> System.exit(0));
+
+        openJoinItem.addActionListener(e -> openJoinDialog());
         openProjectionItem.addActionListener(e -> openProjectionDialog());
         openAggregationItem.addActionListener(e -> openAggregationDialog());
         openDivisionItem.addActionListener(e -> openDivisionDialog());
@@ -2128,8 +2135,72 @@ public class OutdoorActivityUI extends JFrame {
         dialog.setVisible(true);
     }
 
+    private void openJoinDialog() {
+        JDialog joinDialog = new JDialog(this, "Join Queries", true);
+        joinDialog.setSize(400, 300);
+        joinDialog.setLayout(new BorderLayout());
 
+        JoinOps joinOps = new JoinOps(dbOperations.getConnection());
 
+        JPanel inputPanel = new JPanel();
+        inputPanel.setLayout(new GridLayout(6, 1, 5, 5));
+
+        JButton campersAtLocationBtn = new JButton("Campers who reviewed trails at a location");
+        JTextField locationField = new JTextField();
+        inputPanel.add(new JLabel("Location Name:"));
+        inputPanel.add(locationField);
+        inputPanel.add(campersAtLocationBtn);
+
+        JButton photographersAtDifficultyBtn = new JButton("Photographers at trail difficulty level");
+        JTextField difficultyField = new JTextField();
+        inputPanel.add(new JLabel("Difficulty Level (int):"));
+        inputPanel.add(difficultyField);
+        inputPanel.add(photographersAtDifficultyBtn);
+
+        joinDialog.add(inputPanel, BorderLayout.CENTER);
+
+        campersAtLocationBtn.addActionListener(e -> {
+            String location = locationField.getText().trim();
+            if (!location.isEmpty()) {
+                List<String[]> results = joinOps.getCampersWhoReviewedTrailsAtLocation(location);
+                displayResults("Campers at Location: " + location, results);
+            } else {
+                JOptionPane.showMessageDialog(joinDialog, "Please enter a location name.");
+            }
+        });
+
+        photographersAtDifficultyBtn.addActionListener(e -> {
+            try {
+                int difficulty = Integer.parseInt(difficultyField.getText().trim());
+                List<String[]> results = joinOps.getPhotographersWithCamerasAtDifficultyLevel(difficulty);
+                displayResults("Photographers at Difficulty Level: " + difficulty, results);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(joinDialog, "Please enter a valid integer for difficulty.");
+            }
+        });
+
+        joinDialog.setLocationRelativeTo(this);
+        joinDialog.setVisible(true);
+    }
+
+    private void displayResults(String title, List<String[]> rows) {
+        if (rows.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No results found for: " + title);
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (String[] row : rows) {
+            sb.append(String.join(" | ", row)).append("\n");
+        }
+
+        JTextArea textArea = new JTextArea(sb.toString());
+        textArea.setEditable(false);
+        JScrollPane scrollPane = new JScrollPane(textArea);
+        scrollPane.setPreferredSize(new Dimension(600, 300));
+
+        JOptionPane.showMessageDialog(this, scrollPane, title, JOptionPane.INFORMATION_MESSAGE);
+    }
 
 
     public void showTrailUpdateDialog(Connection conn) {
