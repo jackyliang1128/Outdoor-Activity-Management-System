@@ -1,21 +1,19 @@
 package ca.ubc.cs304.ui;
 
-import ca.ubc.cs304.database.CreateOps;
-import ca.ubc.cs304.database.DatabaseConnectionHandler;
-import ca.ubc.cs304.database.DeleteOps;
-import ca.ubc.cs304.database.InsertOps;
-import ca.ubc.cs304.database.LoadOps;
-import ca.ubc.cs304.database.UpdateOps;
+import ca.ubc.cs304.database.*;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 
 import ca.ubc.cs304.model.*;
 
@@ -92,9 +90,17 @@ public class OutdoorActivityUI extends JFrame {
 
         menuBar.add(fileMenu);
 
+        JMenu projectionMenu = new JMenu("Projection");
+        JMenuItem openProjectionItem = new JMenuItem("Open Projection Panel");
+        projectionMenu.add(openProjectionItem);
+        menuBar.add(projectionMenu);
+
+
         setJMenuBar(menuBar);
 
         exitItem.addActionListener(e -> System.exit(0));
+
+        openProjectionItem.addActionListener(e -> openProjectionDialog());
     }
 
     private JPanel createTrailPanel() {
@@ -1847,8 +1853,97 @@ public class OutdoorActivityUI extends JFrame {
         return panel;
     }
 
-    // public void handleInsertTrail() {
-    // }
+
+    private void openProjectionDialog() {
+        JDialog dialog = new JDialog(this, "Projection", true);
+        dialog.setSize(600, 500);
+        dialog.setLayout(new BorderLayout());
+
+        ProjectionOps projectionOps = new ProjectionOps(dbOperations.getConnection());
+
+        // Top: Table selection
+        List<String> tableNames = projectionOps.getAllTableNames();
+        JComboBox<String> tableComboBox = new JComboBox<>(tableNames.toArray(new String[0]));
+
+        JPanel topPanel = new JPanel();
+        topPanel.add(new JLabel("Select Table:"));
+        topPanel.add(tableComboBox);
+        dialog.add(topPanel, BorderLayout.NORTH);
+
+        // Center: Column checkboxes
+        JPanel columnPanel = new JPanel();
+        columnPanel.setLayout(new BoxLayout(columnPanel, BoxLayout.Y_AXIS));
+        JScrollPane columnScroll = new JScrollPane(columnPanel);
+        dialog.add(columnScroll, BorderLayout.CENTER);
+
+        // Bottom: Project button + result table
+        JButton projectButton = new JButton("Project");
+        JTable resultTable = new JTable(new DefaultTableModel());
+        JScrollPane resultScroll = new JScrollPane(resultTable);
+        resultScroll.setBorder(new TitledBorder("Projection Result"));
+
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.add(projectButton, BorderLayout.NORTH);
+        bottomPanel.add(resultScroll, BorderLayout.CENTER);
+        dialog.add(bottomPanel, BorderLayout.SOUTH);
+
+        // Action for table change
+        ActionListener tableSelectionListener = e -> {
+            columnPanel.removeAll();
+            String selectedTable = (String) tableComboBox.getSelectedItem();
+            if (selectedTable != null) {
+                List<String> columns = projectionOps.getColumnNames(selectedTable);
+                for (String col : columns) {
+                    JCheckBox cb = new JCheckBox(col);
+                    columnPanel.add(cb);
+                }
+                columnPanel.revalidate();
+                columnPanel.repaint();
+            }
+        };
+
+        tableComboBox.addActionListener(tableSelectionListener);
+
+        // Trigger initial column load
+        if (!tableNames.isEmpty()) {
+            tableComboBox.setSelectedIndex(0);
+            tableSelectionListener.actionPerformed(null);
+        }
+
+        // Project button logic
+        projectButton.addActionListener(e -> {
+            String table = (String) tableComboBox.getSelectedItem();
+            if (table == null) return;
+
+            List<String> selectedColumns = new ArrayList<>();
+            for (Component comp : columnPanel.getComponents()) {
+                if (comp instanceof JCheckBox) {
+                    JCheckBox cb = (JCheckBox) comp;
+                    if (cb.isSelected()) {
+                        selectedColumns.add(cb.getText());
+                    }
+                }
+            }
+
+            if (selectedColumns.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Please select at least one column.");
+                return;
+            }
+
+            List<String[]> data = projectionOps.projectAttributes(table, selectedColumns);
+            DefaultTableModel model = new DefaultTableModel(selectedColumns.toArray(), 0);
+            for (String[] row : data) {
+                model.addRow(row);
+            }
+            resultTable.setModel(model);
+        });
+
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+
+
 
     public void showTrailUpdateDialog(Connection conn) {
         JFrame frame = new JFrame("Update Trail");
@@ -1975,6 +2070,4 @@ public class OutdoorActivityUI extends JFrame {
 
     }
 
-    // public void handleInsertTrail() {
-    // }
 }
