@@ -95,12 +95,18 @@ public class OutdoorActivityUI extends JFrame {
         projectionMenu.add(openProjectionItem);
         menuBar.add(projectionMenu);
 
+        JMenu aggregationMenu = new JMenu("Aggregation");
+        JMenuItem openAggregationItem = new JMenuItem("Open Aggregation Panel");
+        aggregationMenu.add(openAggregationItem);
+        menuBar.add(aggregationMenu);
+
 
         setJMenuBar(menuBar);
 
         exitItem.addActionListener(e -> System.exit(0));
 
         openProjectionItem.addActionListener(e -> openProjectionDialog());
+        openAggregationItem.addActionListener(e -> openAggregationDialog());
     }
 
     private JPanel createTrailPanel() {
@@ -1853,7 +1859,6 @@ public class OutdoorActivityUI extends JFrame {
         return panel;
     }
 
-
     private void openProjectionDialog() {
         JDialog dialog = new JDialog(this, "Projection", true);
         dialog.setSize(600, 500);
@@ -1940,6 +1945,70 @@ public class OutdoorActivityUI extends JFrame {
 
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+    }
+
+    private void openAggregationDialog() {
+        JDialog dialog = new JDialog(this, "Aggregation Panel", true);
+        dialog.setSize(700, 500);
+        dialog.setLayout(new BorderLayout());
+
+        AggregationOps aggregationOps = new AggregationOps(dbOperations.getConnection());
+
+        // Button panel
+        JPanel buttonPanel = new JPanel();
+        JButton countTrailsButton = new JButton("Count Trails by Difficulty");
+        JButton highAvgScoreButton = new JButton("Trails with High Avg Score");
+        JButton avgPhotosButton = new JButton("Avg Photos per Location");
+
+        buttonPanel.add(countTrailsButton);
+        buttonPanel.add(highAvgScoreButton);
+        buttonPanel.add(avgPhotosButton);
+
+        dialog.add(buttonPanel, BorderLayout.NORTH);
+
+        // Table panel
+        JTable resultTable = new JTable(new DefaultTableModel());
+        JScrollPane resultScroll = new JScrollPane(resultTable);
+        resultScroll.setBorder(new TitledBorder("Aggregation Result"));
+        dialog.add(resultScroll, BorderLayout.CENTER);
+
+        // Actions for buttons
+        countTrailsButton.addActionListener(e -> {
+            List<String[]> data = aggregationOps.countTrailsByDifficulty();
+            String[] headers = {"Difficulty", "Trail Count"};
+            displayAggregationResults(resultTable, data, headers);
+        });
+
+        highAvgScoreButton.addActionListener(e -> {
+            String input = JOptionPane.showInputDialog(dialog, "Enter minimum average score (e.g., 3.5):");
+            if (input == null) return;
+
+            try {
+                double minScore = Double.parseDouble(input);
+                List<String[]> data = aggregationOps.getTrailsWithHighAverageScore(minScore);
+                String[] headers = {"Trail Name", "Avg Score", "Review Count", "Min Score", "Max Score"};
+                displayAggregationResults(resultTable, data, headers);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(dialog, "Invalid number entered.");
+            }
+        });
+
+        avgPhotosButton.addActionListener(e -> {
+            List<String[]> data = aggregationOps.getAveragePhotosPerLocationByPhotographer();
+            String[] headers = {"Photographer Name", "Avg Photos per Location", "Locations Visited"};
+            displayAggregationResults(resultTable, data, headers);
+        });
+
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+    private void displayAggregationResults(JTable table, List<String[]> data, String[] headers) {
+        DefaultTableModel model = new DefaultTableModel(headers, 0);
+        for (String[] row : data) {
+            model.addRow(row);
+        }
+        table.setModel(model);
     }
 
 
